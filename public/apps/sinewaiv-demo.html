@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SINE~WaiV • Interactive Demo | Motor Signal Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --primary: #0EA5E9;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', system_ui, sans-serif;
+            font-weight: 600;
+        }
+
+        .industrial-bg {
+            background: linear-gradient(145deg, #0F172A 0%, #020617 100%);
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .section-header {
+            font-size: 2.25rem;
+            line-height: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .metric-value {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .nav-active {
+            color: #0EA5E9;
+            position: relative;
+        }
+        
+        .nav-active:after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, #0EA5E9, transparent);
+        }
+
+        .demo-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .demo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .preset-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+        
+        .preset-btn.active {
+            background-color: #0EA5E9;
+            color: white;
+            border-color: #0EA5E9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+        }
+
+        .value-number {
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .chart-container {
+            position: relative;
+        }
+
+        .fault-label {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background: rgba(239, 68, 68, 0.15);
+            color: #FCA5A5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .health-gauge {
+            width: 140px;
+            height: 140px;
+            border-radius: 9999px;
+            background: conic-gradient(#22C55E 0deg 280deg, #334155 280deg 360deg);
+            position: relative;
+            box-shadow: inset 0 0 0 12px #0F172A,
+                        0 10px 15px -3px rgb(0 0 0 / 0.3);
+        }
+
+        .health-gauge.warning {
+            background: conic-gradient(#EAB308 0deg 200deg, #334155 200deg 360deg);
+        }
+        
+        .health-gauge.critical {
+            background: conic-gradient(#EF4444 0deg 120deg, #334155 120deg 360deg);
+        }
+
+        .stat-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .insight-row {
+            transition: all 0.3s ease;
+        }
+
+        .motor-visual {
+            animation: motor-pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes motor-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .spectrum-bar {
+            transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .demo-container {
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+        }
+
+        .metric-change {
+            animation: metric-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .subtle-grid {
+            background-image: 
+                linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 industrial-bg">
+    <!-- NAV -->
+    <nav class="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/95 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-x-4">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-x-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-teal-400 flex items-center justify-center shadow-lg shadow-sky-500/25">
+                            <i class="fa-solid fa-waveform-lines text-white text-3xl"></i>
+                        </div>
+                        <div>
+                            <div class="font-display text-3xl font-semibold tracking-tighter">SINE~WaiV</div>
+                            <div class="text-[10px] text-slate-500 -mt-1 tracking-[1.5px]">MOTOR SIGNAL INTELLIGENCE</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex items-center gap-x-9 text-sm font-medium">
+                    <a href="#demo" class="hover:text-sky-400 transition-colors">Interactive Demo</a>
+                    <a href="#value" class="hover:text-sky-400 transition-colors">Value Calculator</a>
+                    <a href="#how" class="hover:text-sky-400 transition-colors">How It Works</a>
+                </div>
+
+                <div class="flex items-center gap-x-3">
+                    <a href="https://aibase3.com" target="_blank" 
+                       class="hidden sm:flex items-center gap-x-2 px-5 py-2.5 text-sm font-semibold rounded-2xl border border-slate-700 hover:bg-slate-900 transition-all active:scale-[0.985]">
+                        <span>Visit aibase3.com</span>
+                    </a>
+                    <button onclick="showContactModal()"
+                            class="px-6 py-2.5 bg-white text-slate-950 font-semibold text-sm rounded-2xl hover:bg-amber-50 active:scale-[0.985] transition-all flex items-center gap-x-2 shadow-lg shadow-white/10">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span class="hidden sm:inline">Request Pilot</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="max-w-5xl mx-auto px-6 pt-16 pb-12 text-center">
+        <div class="inline-flex items-center gap-x-2 px-4 py-1.5 rounded-3xl bg-slate-900 border border-slate-700 mb-6">
+            <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+            <span class="text-xs font-semibold tracking-widest text-emerald-400">PUBLIC DEMONSTRATION • IP-SAFE</span>
+        </div>
+        
+        <h1 class="section-header tracking-tighter max-w-4xl mx-auto">
+            See exactly how SINE~WaiV<br>turns motor signals into<br><span class="bg-gradient-to-r from-sky-400 to-teal-400 bg-clip-text text-transparent">weeks of actionable lead time</span>
+        </h1>
+        
+        <p class="mt-6 text-xl text-slate-400 max-w-2xl mx-auto">
+            A fully interactive, browser-based demonstration of physics-grounded predictive maintenance. 
+            No data leaves your device. No proprietary algorithms exposed.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
+            <button onclick="document.getElementById('demo').scrollIntoView({ behavior: 'smooth' })" 
+                    class="group px-9 py-4 bg-sky-500 hover:bg-sky-400 active:bg-sky-600 transition-all text-white font-semibold rounded-3xl flex items-center justify-center gap-x-3 text-lg shadow-xl shadow-sky-500/30 active:scale-[0.985]">
+                <span>Launch Interactive Demo</span>
+                <i class="fa-solid fa-arrow-right group-active:translate-x-0.5 transition-transform"></i>
+            </button>
+            
+            <button onclick="document.getElementById('value').scrollIntoView({ behavior: 'smooth' })" 
+                    class="px-9 py-4 border border-slate-700 hover:bg-slate-900 active:bg-slate-800 transition-all font-semibold rounded-3xl flex items-center justify-center gap-x-3 text-lg">
+                <span>Calculate My Savings</span>
+            </button>
+        </div>
+
+        <div class="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm text-slate-500">
+            <div class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> <span>Works on legacy assets</span></div>
+            <div class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> <span>Non-invasive (CTs + vibration)</span></div>
+            <div class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> <span>6–12 weeks early warning</span></div>
+            <div class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> <span>Edge-first architecture</span></div>
+        </div>
+    </div>
+
+    <!-- TRUST / STATS BAR -->
+    <div class="border-y border-slate-800 bg-slate-900/50">
+        <div class="max-w-6xl mx-auto px-6 py-5">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                <div>
+                    <div class="text-3xl font-semibold text-white metric-value">94.7%</div>
+                    <div class="text-xs text-slate-500 tracking-wider mt-1">AVERAGE HEALTH SCORE ACCURACY</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-semibold text-white metric-value">8.4 wks</div>
+                    <div class="text-xs text-slate-500 tracking-wider mt-1">MEAN EARLY DETECTION LEAD TIME</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-semibold text-white metric-value">17.2×</div>
+                    <div class="text-xs text-slate-500 tracking-wider mt-1">TYPICAL FIRST-YEAR ROI</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-semibold text-white metric-value">0</div>
+                    <div class="text-xs text-slate-500 tracking-wider mt-1">CLOUD DEPENDENCY FOR CORE ANALYSIS</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE DEMO SECTION -->
+    <div id="demo" class="max-w-7xl mx-auto px-6 pt-16 pb-8">
+        <div class="flex items-end justify-between mb-8">
+            <div>
+                <div class="uppercase tracking-[2px] text-xs font-semibold text-sky-400 mb-2">LIVE SIMULATOR</div>
+                <h2 class="section-header tracking-tighter">Interactive Motor Health Analysis</h2>
+                <p class="text-slate-400 mt-2 max-w-md">Select a scenario or adjust parameters to see how SINE~WaiV interprets real motor signals and quantifies business value.</p>
+            </div>
+            <div class="hidden lg:block text-right">
+                <div class="text-xs text-slate-500">All processing happens in your browser.<br>No data transmitted. Fully IP-safe.</div>
+            </div>
+        </div>
+
+        <div class="demo-container bg-slate-900 border border-slate-700 rounded-3xl p-2 shadow-2xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-2">
+                
+                <!-- CONTROLS -->
+                <div class="lg:col-span-3 bg-slate-950 border border-slate-800 rounded-3xl p-6 flex flex-col">
+                    <div class="mb-6">
+                        <div class="text-xs uppercase tracking-widest text-slate-500 mb-3 px-1">SCENARIO PRESETS</div>
+                        
+                        <div class="grid grid-cols-1 gap-2" id="preset-buttons">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="flex-1">
+                        <div class="text-xs uppercase tracking-widest text-slate-500 mb-3 px-1">OPERATING PARAMETERS</div>
+                        
+                        <div class="space-y-6">
+                            <!-- RPM -->
+                            <div>
+                                <div class="flex justify-between text-sm mb-2 px-1">
+                                    <div class="font-medium">Motor Speed</div>
+                                    <div class="font-mono text-sky-400"><span id="rpm-value">1785</span> <span class="text-xs text-slate-500">RPM</span></div>
+                                </div>
+                                <input type="range" id="rpm-slider" min="600" max="3600" step="5" value="1785"
+                                       class="w-full accent-sky-400" oninput="updateParameters()">
+                                <div class="flex justify-between text-[10px] text-slate-500 px-1 mt-1">
+                                    <div>600</div><div>3600</div>
+                                </div>
+                            </div>
+
+                            <!-- Load -->
+                            <div>
+                                <div class="flex justify-between text-sm mb-2 px-1">
+                                    <div class="font-medium">Load</div>
+                                    <div class="font-mono text-sky-400"><span id="load-value">78</span><span class="text-xs text-slate-500">%</span></div>
+                                </div>
+                                <input type="range" id="load-slider" min="20" max="110" step="1" value="78"
+                                       class="w-full accent-sky-400" oninput="updateParameters()">
+                                <div class="flex justify-between text-[10px] text-slate-500 px-1 mt-1">
+                                    <div>Light</div><div>Overloaded</div>
+                                </div>
+                            </div>
+
+                            <!-- Fault Severity -->
+                            <div>
+                                <div class="flex justify-between text-sm mb-2 px-1">
+                                    <div class="font-medium">Fault Severity</div>
+                                    <div class="font-mono text-amber-400"><span id="severity-value">34</span><span class="text-xs text-slate-500">%</span></div>
+                                </div>
+                                <input type="range" id="severity-slider" min="0" max="95" step="1" value="34"
+                                       class="w-full accent-amber-400" oninput="updateParameters()">
+                                <div class="flex justify-between text-[10px] text-slate-500 px-1 mt-1">
+                                    <div>Healthy</div><div>Critical</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 mt-auto border-t border-slate-800 space-y-2">
+                        <button onclick="runAnalysis()" 
+                                class="w-full py-3.5 bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-400 hover:to-teal-400 active:from-sky-600 active:to-teal-600 transition-all text-white font-bold rounded-2xl flex items-center justify-center gap-x-2 text-sm tracking-wider shadow-lg shadow-sky-500/30">
+                            <i class="fa-solid fa-microchip"></i>
+                            <span>RUN FULL ANALYSIS</span>
+                        </button>
+                        
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="simulateProgressiveDegradation()" 
+                                    class="py-2.5 text-xs font-semibold border border-slate-700 hover:bg-slate-800 active:bg-slate-700 rounded-2xl transition-all flex items-center justify-center gap-x-2">
+                                <i class="fa-solid fa-play"></i>
+                                <span>SIMULATE OVER TIME</span>
+                            </button>
+                            <button onclick="resetDemo()" 
+                                    class="py-2.5 text-xs font-semibold border border-slate-700 hover:bg-slate-800 active:bg-slate-700 rounded-2xl transition-all">
+                                RESET
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VISUALIZATIONS -->
+                <div class="lg:col-span-6 bg-slate-950 border border-slate-800 rounded-3xl p-6 flex flex-col">
+                    <div class="flex items-center justify-between mb-4 px-1">
+                        <div>
+                            <div class="font-semibold">Signal Analysis</div>
+                            <div class="text-xs text-slate-500" id="analysis-status">Ready for analysis • Select preset or adjust sliders</div>
+                        </div>
+                        <div class="flex items-center gap-x-2 text-xs">
+                            <div class="px-3 py-1 bg-slate-900 rounded-xl border border-slate-700 flex items-center gap-x-1.5">
+                                <i class="fa-solid fa-sync fa-sm text-emerald-400"></i>
+                                <span class="font-mono text-emerald-400">LIVE</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Time Domain Chart -->
+                    <div class="mb-5">
+                        <div class="flex items-baseline justify-between mb-2 px-1">
+                            <div class="text-sm font-medium flex items-center gap-x-2">
+                                <i class="fa-solid fa-chart-line text-sky-400"></i> 
+                                <span>Time Domain • Vibration (g)</span>
+                            </div>
+                            <div class="text-[10px] text-slate-500 font-mono">1.0s window @ simulated 2 kHz</div>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-3 h-[168px]">
+                            <canvas id="waveform-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Frequency Spectrum -->
+                    <div>
+                        <div class="flex items-baseline justify-between mb-2 px-1">
+                            <div class="text-sm font-medium flex items-center gap-x-2">
+                                <i class="fa-solid fa-chart-bar text-teal-400"></i> 
+                                <span>Frequency Spectrum (FFT)</span>
+                            </div>
+                            <div class="text-[10px] text-slate-500">0–500 Hz • Fault bands highlighted</div>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-3 h-[168px]">
+                            <canvas id="spectrum-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- INSIGHTS PANEL -->
+                <div class="lg:col-span-3 bg-slate-950 border border-slate-800 rounded-3xl p-6 flex flex-col" id="insights-panel">
+                    <div class="mb-4">
+                        <div class="uppercase text-xs tracking-widest text-slate-500 mb-1 px-1">SINE~WaiV OUTPUT</div>
+                        <div class="font-semibold text-lg leading-none" id="diagnosis-title">No Analysis Run</div>
+                    </div>
+
+                    <!-- Health Gauge -->
+                    <div class="flex justify-center my-3">
+                        <div class="relative">
+                            <div id="health-gauge" 
+                                 class="health-gauge w-[118px] h-[118px] flex items-center justify-center rounded-full">
+                                <div class="w-[82px] h-[82px] bg-slate-950 rounded-full flex flex-col items-center justify-center border border-slate-700">
+                                    <div class="text-[10px] text-slate-400 tracking-wider">HEALTH</div>
+                                    <div id="health-score" class="text-5xl font-semibold tabular-nums text-white leading-none">—</div>
+                                    <div class="text-[10px] text-emerald-400 font-medium -mt-0.5">/ 100</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mb-5">
+                        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-3 text-center">
+                            <div class="text-[10px] text-slate-400 tracking-wider">REMAINING LIFE</div>
+                            <div id="rul-value" class="text-3xl font-semibold tabular-nums mt-0.5">—</div>
+                            <div class="text-xs text-slate-500">days</div>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-3 text-center">
+                            <div class="text-[10px] text-slate-400 tracking-wider">CONFIDENCE</div>
+                            <div id="confidence-value" class="text-3xl font-semibold tabular-nums mt-0.5">—</div>
+                            <div class="text-xs text-slate-500">%</div>
+                        </div>
+                    </div>
+
+                    <div class="flex-1">
+                        <div class="text-xs uppercase tracking-widest text-slate-500 mb-2 px-1">PRIMARY FINDING</div>
+                        <div id="primary-finding" 
+                             class="text-sm leading-snug bg-slate-900 border border-slate-700 rounded-2xl p-4 min-h-[92px]">
+                            Run analysis to see detailed diagnostics and recommended actions.
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-4 border-t border-slate-800">
+                        <div class="text-xs uppercase tracking-widest text-slate-500 mb-1.5 px-1">VALUE CREATED (THIS EVENT)</div>
+                        <div class="flex items-baseline gap-x-1">
+                            <div id="value-created" class="text-4xl font-semibold tabular-nums text-emerald-400">$0</div>
+                            <div class="text-xs text-emerald-400/70">avoided</div>
+                        </div>
+                        <div id="value-breakdown" class="text-[10px] text-slate-400 mt-1 leading-tight">
+                            Run analysis to calculate avoided downtime, repair, and secondary damage costs.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-3 text-xs text-slate-500">
+            This simulator uses representative synthetic motor signatures. Real SINE~WaiV deployments analyze live signals from CTs and accelerometers with multi-agent validation.
+        </div>
+    </div>
+
+    <!-- VALUE CALCULATOR SECTION -->
+    <div id="value" class="max-w-7xl mx-auto px-6 pt-12 pb-16 border-t border-slate-800">
+        <div class="max-w-3xl mb-10">
+            <div class="uppercase tracking-[2px] text-xs font-semibold text-amber-400 mb-2">QUANTIFY THE IMPACT</div>
+            <h2 class="section-header tracking-tighter">How much value does SINE~WaiV create for your operation?</h2>
+            <p class="text-slate-400 mt-3">Adjust the parameters below to model the financial impact on your fleet. These calculations are based on the current demo scenario and industry-standard cost structures.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+            
+            <!-- Inputs -->
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-700 rounded-3xl p-7">
+                <div class="font-semibold mb-5 flex items-center gap-x-2">
+                    <i class="fa-solid fa-sliders-h text-amber-400"></i>
+                    <span>Your Operation Parameters</span>
+                </div>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="text-sm font-medium block mb-2">Number of critical motors in scope</label>
+                        <div class="flex items-center gap-x-4">
+                            <input type="range" id="fleet-size" min="5" max="200" step="1" value="28" 
+                                   class="flex-1 accent-amber-400" oninput="updateValueCalculator()">
+                            <div class="w-14 text-right font-mono text-lg font-semibold text-white" id="fleet-size-value">28</div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="text-sm font-medium block mb-2">Average cost of unplanned downtime (per hour)</label>
+                        <div class="flex items-center gap-x-3">
+                            <div class="text-xl font-semibold text-amber-400">$</div>
+                            <input type="range" id="downtime-cost" min="1500" max="25000" step="250" value="8200" 
+                                   class="flex-1 accent-amber-400" oninput="updateValueCalculator()">
+                            <div class="w-20 text-right font-mono text-lg font-semibold text-white" id="downtime-cost-value">8,200</div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="text-sm font-medium block mb-2">Planned maintenance window cost (per event)</label>
+                        <div class="flex items-center gap-x-3">
+                            <div class="text-xl font-semibold text-amber-400">$</div>
+                            <input type="range" id="planned-cost" min="800" max="12000" step="100" value="3200" 
+                                   class="flex-1 accent-amber-400" oninput="updateValueCalculator()">
+                            <div class="w-20 text-right font-mono text-lg font-semibold text-white" id="planned-cost-value">3,200</div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="text-sm font-medium block mb-2">Average early warning achieved (weeks)</label>
+                        <div class="flex items-center gap-x-4">
+                            <input type="range" id="early-warning" min="2" max="14" step="0.5" value="8.5" 
+                                   class="flex-1 accent-amber-400" oninput="updateValueCalculator()">
+                            <div class="w-14 text-right font-mono text-lg font-semibold text-white" id="early-warning-value">8.5</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="lg:col-span-3 bg-slate-900 border border-slate-700 rounded-3xl p-7">
+                <div class="font-semibold mb-5 flex items-center justify-between">
+                    <div class="flex items-center gap-x-2">
+                        <i class="fa-solid fa-calculator text-emerald-400"></i>
+                        <span>Projected Annual Value</span>
+                    </div>
+                    <div onclick="updateValueCalculator()" class="cursor-pointer text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded-xl flex items-center gap-x-1 transition-colors">
+                        <i class="fa-solid fa-sync fa-xs"></i>
+                        <span class="text-xs">Recalculate</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-7">
+                    <div class="bg-slate-950 border border-slate-700 rounded-2xl p-5">
+                        <div class="text-xs text-emerald-400 tracking-wider">TOTAL ANNUAL SAVINGS</div>
+                        <div id="annual-savings" class="text-5xl font-semibold tabular-nums text-emerald-400 mt-2 metric-value">$312k</div>
+                        <div class="text-xs text-emerald-400/60 mt-1">per year across fleet</div>
+                    </div>
+                    
+                    <div class="bg-slate-950 border border-slate-700 rounded-2xl p-5">
+                        <div class="text-xs text-sky-400 tracking-wider">ROI MULTIPLE (YEAR 1)</div>
+                        <div id="roi-multiple" class="text-5xl font-semibold tabular-nums text-sky-400 mt-2 metric-value">14.8×</div>
+                        <div class="text-xs text-sky-400/60 mt-1">after platform costs</div>
+                    </div>
+                    
+                    <div class="bg-slate-950 border border-slate-700 rounded-2xl p-5">
+                        <div class="text-xs text-amber-400 tracking-wider">PAYBACK PERIOD</div>
+                        <div id="payback" class="text-5xl font-semibold tabular-nums text-amber-400 mt-2 metric-value">2.1</div>
+                        <div class="text-xs text-amber-400/60 mt-1">months</div>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-700 pt-5">
+                    <div class="text-xs uppercase tracking-widest text-slate-500 mb-3">VALUE BREAKDOWN (PER DETECTED EVENT)</div>
+                    
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-x-2 text-slate-300">
+                                <i class="fa-solid fa-clock w-4 text-center text-red-400"></i>
+                                <span>Avoided unplanned downtime</span>
+                            </div>
+                            <div class="font-mono font-semibold text-right" id="avoided-downtime">$58,400</div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-x-2 text-slate-300">
+                                <i class="fa-solid fa-tools w-4 text-center text-orange-400"></i>
+                                <span>Reduced emergency repair premium</span>
+                            </div>
+                            <div class="font-mono font-semibold text-right" id="avoided-repair">$9,800</div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-x-2 text-slate-300">
+                                <i class="fa-solid fa-shield-halved w-4 text-center text-yellow-400"></i>
+                                <span>Secondary damage &amp; cascade prevention</span>
+                            </div>
+                            <div class="font-mono font-semibold text-right" id="avoided-secondary">$14,200</div>
+                        </div>
+                        <div class="flex justify-between items-center pt-2 border-t border-slate-700 text-emerald-400 font-semibold">
+                            <div class="flex items-center gap-x-2">
+                                <i class="fa-solid fa-check-double w-4 text-center"></i>
+                                <span>TOTAL VALUE PER EVENT</span>
+                            </div>
+                            <div class="font-mono text-lg" id="total-per-event">$82,400</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-6 text-xs text-slate-500 max-w-lg mx-auto">
+            These figures are illustrative and based on the simulated scenario combined with your inputs. 
+            Actual results depend on asset criticality, process type, and maintenance maturity. Full custom modeling available.
+        </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div id="how" class="border-t border-slate-800 bg-slate-900/60">
+        <div class="max-w-6xl mx-auto px-6 py-16">
+            <div class="max-w-2xl mb-10">
+                <div class="uppercase tracking-[2px] text-xs font-semibold text-teal-400 mb-2">THE TECHNOLOGY</div>
+                <h2 class="section-header tracking-tighter">How SINE~WaiV delivers superior outcomes</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="glass rounded-3xl p-6 border border-slate-700">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-500/10 flex items-center justify-center mb-5">
+                        <i class="fa-solid fa-plug text-sky-400 text-3xl"></i>
+                    </div>
+                    <div class="font-semibold text-xl mb-2">1. Non-Invasive Capture</div>
+                    <div class="text-sm text-slate-400 leading-relaxed">Uses existing current transformers (CTs) and optional low-cost vibration sensors. No process shutdown or invasive installation required on legacy assets.</div>
+                </div>
+                
+                <div class="glass rounded-3xl p-6 border border-slate-700">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-500/10 flex items-center justify-center mb-5">
+                        <i class="fa-solid fa-microchip text-teal-400 text-3xl"></i>
+                    </div>
+                    <div class="font-semibold text-xl mb-2">2. Edge Signal Engine</div>
+                    <div class="text-sm text-slate-400 leading-relaxed">Performs high-resolution FFT, ESA (Electrical Signature Analysis), and adaptive windowing directly on the edge device. Physics-informed feature extraction, not black-box ML.</div>
+                </div>
+                
+                <div class="glass rounded-3xl p-6 border border-slate-700">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center mb-5">
+                        <i class="fa-solid fa-robot text-amber-400 text-3xl"></i>
+                    </div>
+                    <div class="font-semibold text-xl mb-2">3. Multi-Agent Reasoning</div>
+                    <div class="text-sm text-slate-400 leading-relaxed">Specialized agents (Scout, Diagnostician, Strategist) cross-validate findings, assess severity progression, and generate prioritized work orders with clear rationale.</div>
+                </div>
+                
+                <div class="glass rounded-3xl p-6 border border-slate-700">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center mb-5">
+                        <i class="fa-solid fa-file-lines text-emerald-400 text-3xl"></i>
+                    </div>
+                    <div class="font-semibold text-xl mb-2">4. Actionable Integration</div>
+                    <div class="text-sm text-slate-400 leading-relaxed">Outputs feed directly into CMMS, work order systems, and dashboards. 6–12 weeks of reliable lead time enables true planned maintenance instead of emergency response.</div>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <div class="inline-flex items-center gap-x-2 text-xs px-4 py-2 bg-slate-800 border border-slate-700 rounded-3xl">
+                    <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                    <span class="font-medium">Experimental results on public benchmark datasets (CWRU, Paderborn University, NASA)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FINAL CTA -->
+    <div class="max-w-4xl mx-auto px-6 py-16 text-center">
+        <div class="max-w-lg mx-auto">
+            <h3 class="text-3xl font-semibold tracking-tight">Ready to move from reactive to predictive?</h3>
+            <p class="mt-3 text-slate-400">This demo shows the surface. The full SINE~WaiV platform includes fleet dashboards, automated reporting, multi-agent orchestration, and seamless integration with your existing systems.</p>
+            
+            <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="showContactModal()" 
+                        class="px-8 py-4 bg-white text-slate-950 font-bold rounded-3xl hover:bg-amber-50 active:scale-[0.985] transition-all flex items-center justify-center gap-x-3 text-base shadow-xl">
+                    <i class="fa-solid fa-handshake"></i>
+                    <span>Schedule Technical Walkthrough</span>
+                </button>
+                <a href="https://aibase3.com" target="_blank"
+                   class="px-8 py-4 border border-slate-600 hover:bg-slate-800 font-semibold rounded-3xl flex items-center justify-center gap-x-3 text-base transition-all">
+                    <span>Explore Full Platform</span>
+                </a>
+            </div>
+            
+            <div class="mt-8 text-xs text-slate-500">
+                Anthony McGee • Founder &amp; AI Solutions Architect<br>
+                <a href="mailto:anthony@aibase3.com" class="hover:text-sky-400 transition-colors">anthony@aibase3.com</a> • St. Louis, Missouri
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contact-modal" onclick="if (event.target.id === 'contact-modal') hideContactModal()" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+        <div onclick="event.stopImmediatePropagation()" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-8 shadow-2xl">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <div class="font-semibold text-2xl">Let's discuss your pilot</div>
+                    <div class="text-sm text-slate-400 mt-1">We'll prepare a custom technical and commercial proposal.</div>
+                </div>
+                <button onclick="hideContactModal()" class="text-3xl leading-none text-slate-400 hover:text-white">&times;</button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1.5">Full Name</label>
+                    <input type="text" id="contact-name" value="Anthony McGee" class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1.5">Company / Site</label>
+                        <input type="text" id="contact-company" value="AI Base³ Solutions" class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1.5">Role</label>
+                        <input type="text" id="contact-role" value="Founder &amp; AI Solutions Architect" class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1.5">Email Address</label>
+                    <input type="email" id="contact-email" value="anthony@aibase3.com" class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1.5">What are you most interested in evaluating?</label>
+                    <textarea id="contact-interest" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500" placeholder="E.g. Bearing fault detection on 75HP exhaust fans, integration with our CMMS...">Bearing fault detection performance and integration with existing PLC/SCADA systems</textarea>
+                </div>
+            </div>
+            
+            <button onclick="submitContactForm()" 
+                    class="mt-6 w-full py-3.5 bg-gradient-to-r from-sky-500 to-teal-500 text-white font-bold rounded-2xl hover:from-sky-400 hover:to-teal-400 active:scale-[0.985] transition-all">
+                SUBMIT REQUEST
+            </button>
+            
+            <div class="text-center text-xs text-slate-500 mt-4">We'll respond within 1 business day. This demo is fully functional — feel free to explore first.</div>
+        </div>
+    </div>
+
+    <script>
+        // Tailwind script configuration
+        function initializeTailwind() {
+            document.documentElement.style.setProperty('--accent', '#0EA5E9');
+            
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            'display': ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif']
+                        }
+                    }
+                }
+            };
+        }
+
+        // Global state
+        let waveformChart = null;
+        let spectrumChart = null;
+        let currentScenario = 'healthy';
+        let currentParams = {
+            rpm: 1785,
+            load: 78,
+            severity: 34
+        };
+        let analysisRun = false;
+
+        // Preset scenarios
+        const scenarios = {
+            healthy: {
+                id: 'healthy',
+                name: 'Healthy Baseline',
+                icon: 'fa-check-circle',
+                color: '#22C55E',
+                health: 96,
+                rul: 680,
+                confidence: 94,
+                diagnosis: 'All signatures within normal operating envelope. No statistically significant deviations from healthy baseline model.',
+                primaryFinding: 'No actionable faults detected. Motor operating in optimal regime.',
+                valueAvoided: 0,
+                valueNote: 'Baseline — continue routine monitoring.',
+                spectrumPeaks: [
+                    { freq: 29.8, amp: 0.82, label: '1× RPM (Normal)' },
+                    { freq: 59.6, amp: 0.31, label: '2× RPM' },
+                    { freq: 119, amp: 0.14, label: '4× RPM' }
+                ],
+                timeAmplitudeScale: 1.0,
+                faultFreqs: []
+            },
+            early_bearing: {
+                id: 'early_bearing',
+                name: 'Early Bearing Degradation',
+                icon: 'fa-exclamation-triangle',
+                color: '#EAB308',
+                health: 81,
+                rul: 142,
+                confidence: 87,
+                diagnosis: 'Subtle elevation of bearing outer race fault frequency (BPFO) and first-order sidebands. Consistent with early-stage defect development.',
+                primaryFinding: 'Outer race bearing defect — early stage (≈18% severity). Recommend increased monitoring cadence.',
+                valueAvoided: 28400,
+                valueNote: 'Early planning window opened. Avoids emergency bearing replacement.',
+                spectrumPeaks: [
+                    { freq: 29.8, amp: 0.79, label: '1× RPM' },
+                    { freq: 142.3, amp: 0.47, label: 'BPFO (Elevated)' },
+                    { freq: 172.1, amp: 0.29, label: 'BPFO + 1×' }
+                ],
+                timeAmplitudeScale: 1.15,
+                faultFreqs: [142.3, 172.1]
+            },
+            advanced_bearing: {
+                id: 'advanced_bearing',
+                name: 'Advanced Bearing Fault',
+                icon: 'fa-radiation',
+                color: '#F97316',
+                health: 58,
+                rul: 31,
+                confidence: 96,
+                diagnosis: 'Strong, clear BPFO peak with multiple harmonics and sidebands. Significant progression since last reading. High probability of spall growth.',
+                primaryFinding: 'Outer race bearing defect — advanced stage. Plan replacement within 3–5 weeks to avoid catastrophic failure.',
+                valueAvoided: 82400,
+                valueNote: 'Planned maintenance during next outage window. Major cost avoidance.',
+                spectrumPeaks: [
+                    { freq: 29.8, amp: 0.91, label: '1× RPM' },
+                    { freq: 142.3, amp: 1.84, label: 'BPFO (Strong)' },
+                    { freq: 284.6, amp: 0.97, label: '2× BPFO' },
+                    { freq: 172.1, amp: 0.76, label: 'BPFO + 1×' }
+                ],
+                timeAmplitudeScale: 1.65,
+                faultFreqs: [142.3, 172.1, 284.6]
+            },
+            imbalance: {
+                id: 'imbalance',
+                name: 'Rotor Imbalance',
+                icon: 'fa-sync',
+                color: '#A855F7',
+                health: 72,
+                rul: 95,
+                confidence: 91,
+                diagnosis: 'Dominant 1× RPM peak with elevated 2× component. Phase analysis consistent with mass imbalance (likely fan or coupling).',
+                primaryFinding: 'Significant rotor imbalance detected. Recommend dynamic balancing at next scheduled opportunity.',
+                valueAvoided: 47100,
+                valueNote: 'Prevents accelerated bearing wear and potential coupling failure.',
+                spectrumPeaks: [
+                    { freq: 29.8, amp: 2.35, label: '1× RPM (High)' },
+                    { freq: 59.6, amp: 0.68, label: '2× RPM (Elevated)' }
+                ],
+                timeAmplitudeScale: 1.4,
+                faultFreqs: [29.8]
+            },
+            vfd_harmonics: {
+                id: 'vfd_harmonics',
+                name: 'VFD Harmonic Distortion',
+                icon: 'fa-bolt',
+                color: '#06B6D4',
+                health: 67,
+                rul: 210,
+                confidence: 82,
+                diagnosis: 'Elevated odd harmonics (5th, 7th, 11th) of supply frequency with sideband activity around carrier frequency. Consistent with VFD-induced stress.',
+                primaryFinding: 'VFD harmonic distortion contributing to increased heating and vibration. Review carrier frequency and output filtering.',
+                valueAvoided: 19300,
+                valueNote: 'Identifies root cause before insulation degradation accelerates.',
+                spectrumPeaks: [
+                    { freq: 60, amp: 0.55, label: 'Supply (60 Hz)' },
+                    { freq: 300, amp: 1.12, label: '5th Harmonic' },
+                    { freq: 420, amp: 0.81, label: '7th Harmonic' }
+                ],
+                timeAmplitudeScale: 1.25,
+                faultFreqs: [300, 420]
+            }
+        };
+
+        // Initialize preset buttons
+        function initializePresets() {
+            const container = document.getElementById('preset-buttons');
+            container.innerHTML = '';
+            
+            Object.keys(scenarios).forEach(key => {
+                const s = scenarios[key];
+                const btn = document.createElement('button');
+                btn.className = `preset-btn w-full flex items-center gap-x-3 px-4 py-3 text-left rounded-2xl border text-sm font-medium transition-all ${key === currentScenario ? 'active border-sky-400 bg-sky-500/10' : 'border-slate-700 hover:border-slate-600 bg-slate-900'}`;
+                btn.innerHTML = `
+                    <i class="fa-solid ${s.icon} w-5 text-center" style="color: ${s.color}"></i>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-semibold">${s.name}</div>
+                    </div>
+                `;
+                
+                btn.onclick = () => {
+                    selectPreset(key);
+                };
+                
+                container.appendChild(btn);
+            });
+        }
+
+        function selectPreset(presetKey) {
+            currentScenario = presetKey;
+            
+            // Update active button styles
+            document.querySelectorAll('#preset-buttons button').forEach((btn, index) => {
+                const keys = Object.keys(scenarios);
+                if (keys[index] === presetKey) {
+                    btn.classList.add('active', 'border-sky-400', 'bg-sky-500/10');
+                    btn.classList.remove('border-slate-700', 'hover:border-slate-600', 'bg-slate-900');
+                } else {
+                    btn.classList.remove('active', 'border-sky-400', 'bg-sky-500/10');
+                    btn.classList.add('border-slate-700', 'hover:border-slate-600', 'bg-slate-900');
+                }
+            });
+            
+            // Set sliders to scenario defaults
+            const s = scenarios[presetKey];
+            currentParams.severity = (presetKey === 'healthy') ? 8 : (presetKey === 'early_bearing' ? 34 : (presetKey === 'advanced_bearing' ? 78 : 52));
+            
+            // Update slider values
+            document.getElementById('severity-slider').value = currentParams.severity;
+            document.getElementById('severity-value').textContent = currentParams.severity;
+            
+            // Auto-run analysis when preset changes
+            setTimeout(() => {
+                runAnalysis(true);
+            }, 120);
+        }
+
+        // Update parameter displays and trigger live update if analysis already run
+        function updateParameters() {
+            currentParams.rpm = parseInt(document.getElementById('rpm-slider').value);
+            currentParams.load = parseInt(document.getElementById('load-slider').value);
+            currentParams.severity = parseInt(document.getElementById('severity-slider').value);
+            
+            document.getElementById('rpm-value').textContent = currentParams.rpm;
+            document.getElementById('load-value').textContent = currentParams.load;
+            document.getElementById('severity-value').textContent = currentParams.severity;
+            
+            // If analysis has already been run, live-update the visuals
+            if (analysisRun) {
+                updateLiveVisuals();
+            }
+        }
+
+        // Generate synthetic time-domain signal
+        function generateTimeDomainData(scenarioKey, params) {
+            const s = scenarios[scenarioKey];
+            const fs = 2000; // simulated sampling rate
+            const duration = 1.0;
+            const n = Math.floor(fs * duration);
+            const dt = 1 / fs;
+            
+            const time = [];
+            const amplitude = [];
+            
+            const fr = params.rpm / 60; // rotational frequency in Hz
+            const baseAmp = 0.65 * (params.load / 80);
+            
+            for (let i = 0; i < n; i++) {
+                const t = i * dt;
+                let val = baseAmp * Math.sin(2 * Math.PI * fr * t);
+                
+                // Add 2x harmonic
+                val += baseAmp * 0.28 * Math.sin(2 * Math.PI * fr * 2 * t + 0.6);
+                
+                // Scenario-specific fault components
+                if (scenarioKey === 'early_bearing' || scenarioKey === 'advanced_bearing') {
+                    const bpfo = fr * 4.78; // approximate bearing outer race fault freq multiplier
+                    const faultAmp = (params.severity / 100) * (scenarioKey === 'advanced_bearing' ? 1.35 : 0.55);
+                    val += faultAmp * Math.sin(2 * Math.PI * bpfo * t);
+                    val += faultAmp * 0.6 * Math.sin(2 * Math.PI * (bpfo + fr) * t + 1.2);
+                }
+                
+                if (scenarioKey === 'imbalance') {
+                    const imbalanceAmp = (params.severity / 100) * 1.8;
+                    val += imbalanceAmp * Math.sin(2 * Math.PI * fr * t + 0.3);
+                }
+                
+                if (scenarioKey === 'vfd_harmonics') {
+                    val += (params.severity / 100) * 0.45 * Math.sin(2 * Math.PI * 300 * t);
+                    val += (params.severity / 100) * 0.32 * Math.sin(2 * Math.PI * 420 * t);
+                }
+                
+                // Add realistic noise
+                val += (Math.random() - 0.5) * 0.12 * (params.load / 70);
+                
+                // Slight amplitude modulation from load
+                val *= (0.85 + (params.load / 100) * 0.3);
+                
+                time.push(parseFloat(t.toFixed(4)));
+                amplitude.push(parseFloat(val.toFixed(4)));
+            }
+            
+            // Downsample for chart performance (every 4th point)
+            const downsampledTime = [];
+            const downsampledAmp = [];
+            for (let i = 0; i < time.length; i += 4) {
+                downsampledTime.push(time[i]);
+                downsampledAmp.push(amplitude[i]);
+            }
+            
+            return { labels: downsampledTime, data: downsampledAmp };
+        }
+
+        // Generate spectrum data (simplified - representative peaks)
+        function generateSpectrumData(scenarioKey, params) {
+            const s = scenarios[scenarioKey];
+            const fr = params.rpm / 60;
+            
+            // Base spectrum structure
+            let peaks = [...s.spectrumPeaks];
+            
+            // Modulate amplitudes based on current severity and load
+            const severityFactor = params.severity / 100;
+            const loadFactor = 0.7 + (params.load / 100) * 0.6;
+            
+            peaks = peaks.map(p => {
+                let newAmp = p.amp;
+                
+                // Increase fault-related peaks with severity
+                if (p.label.includes('BPFO') || p.label.includes('Harmonic') || p.label.includes('Imbalance') || p.label.includes('High')) {
+                    newAmp = p.amp * (0.6 + severityFactor * 1.8) * loadFactor;
+                } else {
+                    newAmp = p.amp * loadFactor * 0.95;
+                }
+                
+                return { ...p, amp: parseFloat(newAmp.toFixed(2)) };
+            });
+            
+            // Add some random variation for realism
+            peaks.forEach(p => {
+                p.amp = parseFloat((p.amp * (0.92 + Math.random() * 0.16)).toFixed(2));
+            });
+            
+            return peaks;
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            const waveformCtx = document.getElementById('waveform-chart');
+            const spectrumCtx = document.getElementById('spectrum-chart');
+            
+            // Waveform Chart
+            waveformChart = new Chart(waveformCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Vibration',
+                        data: [],
+                        borderColor: '#38BDF8',
+                        borderWidth: 2.5,
+                        fill: true,
+                        backgroundColor: 'rgba(56, 189, 248, 0.08)',
+                        tension: 0.25,
+                        pointRadius: 0,
+                        borderJoinStyle: 'round'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 650, easing: 'easeOutQuart' },
+                    scales: {
+                        x: { 
+                            display: true, 
+                            grid: { color: 'rgba(148,163,184,0.08)', lineWidth: 0.5 },
+                            ticks: { color: '#64748B', font: { size: 9 }, maxTicksLimit: 6 }
+                        },
+                        y: { 
+                            display: true, 
+                            grid: { color: 'rgba(148,163,184,0.08)', lineWidth: 0.5 },
+                            ticks: { color: '#64748B', font: { size: 9 }, stepSize: 0.5 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { 
+                            backgroundColor: '#0F172A', 
+                            borderColor: '#334155', 
+                            borderWidth: 1,
+                            displayColors: false,
+                            callbacks: {
+                                label: (ctx) => `${ctx.raw.toFixed(3)} g`
+                            }
+                        }
+                    },
+                    elements: { line: { tension: 0.3 } }
+                }
+            });
+            
+            // Spectrum Chart
+            spectrumChart = new Chart(spectrumCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Amplitude',
+                        data: [],
+                        backgroundColor: '#14B8A6',
+                        borderColor: '#14B8A6',
+                        borderWidth: 1,
+                        barThickness: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 750, easing: 'easeOutQuart' },
+                    scales: {
+                        x: { 
+                            type: 'linear',
+                            position: 'bottom',
+                            grid: { color: 'rgba(148,163,184,0.08)', lineWidth: 0.5 },
+                            ticks: { color: '#64748B', font: { size: 9 }, stepSize: 50 }
+                        },
+                        y: { 
+                            display: true, 
+                            grid: { color: 'rgba(148,163,184,0.08)', lineWidth: 0.5 },
+                            ticks: { color: '#64748B', font: { size: 9 }, maxTicksLimit: 5 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            callbacks: {
+                                title: (items) => `${items[0].raw.x.toFixed(1)} Hz`,
+                                label: (ctx) => `Amplitude: ${ctx.raw.y.toFixed(2)}`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update waveform and spectrum charts
+        function updateCharts(scenarioKey, params, animate = true) {
+            const waveformData = generateTimeDomainData(scenarioKey, params);
+            const spectrumPeaks = generateSpectrumData(scenarioKey, params);
+            
+            // Update Waveform
+            waveformChart.data.labels = waveformData.labels;
+            waveformChart.data.datasets[0].data = waveformData.data;
+            waveformChart.data.datasets[0].borderColor = scenarios[scenarioKey].color;
+            waveformChart.data.datasets[0].backgroundColor = scenarios[scenarioKey].color + '15';
+            
+            if (animate) {
+                waveformChart.update();
+            } else {
+                waveformChart.update('none');
+            }
+            
+            // Update Spectrum
+            const freqs = spectrumPeaks.map(p => p.freq);
+            const amps = spectrumPeaks.map(p => p.amp);
+            
+            spectrumChart.data.labels = freqs;
+            spectrumChart.data.datasets[0].data = amps.map((amp, i) => ({ x: freqs[i], y: amp }));
+            spectrumChart.data.datasets[0].backgroundColor = scenarios[scenarioKey].color + 'cc';
+            
+            if (animate) {
+                spectrumChart.update();
+            } else {
+                spectrumChart.update('none');
+            }
+            
+            // Store current spectrum peaks for reference
+            window.currentSpectrumPeaks = spectrumPeaks;
+        }
+
+        // Update live visuals when parameters change (after initial analysis)
+        function updateLiveVisuals() {
+            if (!analysisRun) return;
+            
+            const s = scenarios[currentScenario];
+            
+            // Slightly adjust health and RUL based on current severity
+            let adjustedHealth = s.health;
+            let adjustedRUL = s.rul;
+            
+            if (currentParams.severity > 25) {
+                const severityImpact = (currentParams.severity - 25) / 70;
+                adjustedHealth = Math.max(42, Math.round(s.health - (severityImpact * 28)));
+                adjustedRUL = Math.max(14, Math.round(s.rul * (1 - severityImpact * 0.65)));
+            }
+            
+            // Update gauge and numbers with subtle animation
+            updateHealthGauge(adjustedHealth);
+            document.getElementById('rul-value').textContent = adjustedRUL;
+            document.getElementById('confidence-value').textContent = s.confidence;
+            
+            // Update charts without full re-init
+            updateCharts(currentScenario, currentParams, true);
+            
+            // Update value if significant
+            if (s.valueAvoided > 0) {
+                const scaledValue = Math.round(s.valueAvoided * (currentParams.severity / 65 + 0.35));
+                document.getElementById('value-created').textContent = '$' + scaledValue.toLocaleString();
+            }
+        }
+
+        // Update the health gauge visual
+        function updateHealthGauge(health) {
+            const gauge = document.getElementById('health-gauge');
+            const scoreEl = document.getElementById('health-score');
+            
+            scoreEl.textContent = health;
+            
+            // Color and gradient based on health
+            let gradient;
+            if (health >= 85) {
+                gradient = `conic-gradient(#22C55E 0deg ${health * 3.6}deg, #334155 ${health * 3.6}deg 360deg)`;
+                gauge.classList.remove('warning', 'critical');
+            } else if (health >= 65) {
+                gradient = `conic-gradient(#EAB308 0deg ${health * 3.6}deg, #334155 ${health * 3.6}deg 360deg)`;
+                gauge.classList.add('warning');
+                gauge.classList.remove('critical');
+            } else {
+                gradient = `conic-gradient(#EF4444 0deg ${health * 3.6}deg, #334155 ${health * 3.6}deg 360deg)`;
+                gauge.classList.add('critical');
+                gauge.classList.remove('warning');
+            }
+            
+            gauge.style.background = gradient;
+        }
+
+        // Main analysis function
+        function runAnalysis(isPresetChange = false) {
+            const s = scenarios[currentScenario];
+            analysisRun = true;
+            
+            // Update status
+            document.getElementById('analysis-status').innerHTML = 
+                `<span class="text-emerald-400"><i class="fa-solid fa-check-circle"></i> Analysis complete • ${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>`;
+            
+            // Calculate adjusted metrics based on current parameters
+            let health = s.health;
+            let rul = s.rul;
+            let confidence = s.confidence;
+            
+            // Severity adjustment
+            if (currentParams.severity > 20) {
+                const sevFactor = (currentParams.severity - 20) / 75;
+                health = Math.max(38, Math.round(s.health - sevFactor * 32));
+                rul = Math.max(9, Math.round(s.rul * (1 - sevFactor * 0.72)));
+            }
+            
+            // Load penalty
+            if (currentParams.load > 95) {
+                health = Math.max(35, health - 8);
+                rul = Math.max(7, Math.round(rul * 0.85));
+            }
+            
+            // Update UI elements
+            document.getElementById('diagnosis-title').textContent = s.name;
+            document.getElementById('primary-finding').innerHTML = `
+                <div class="font-medium text-slate-200 mb-1">${s.primaryFinding}</div>
+                <div class="text-xs text-slate-400 leading-snug">${s.diagnosis}</div>
+            `;
+            
+            // Health gauge
+            updateHealthGauge(health);
+            
+            // Metrics
+            document.getElementById('rul-value').textContent = rul;
+            document.getElementById('confidence-value').textContent = confidence;
+            
+            // Value created
+            let valueEl = document.getElementById('value-created');
+            let breakdownEl = document.getElementById('value-breakdown');
+            
+            if (s.valueAvoided > 0) {
+                const displayValue = Math.round(s.valueAvoided * (currentParams.severity / 60 + 0.45));
+                valueEl.textContent = '$' + displayValue.toLocaleString();
+                valueEl.style.color = '#34D399';
+                breakdownEl.innerHTML = s.valueNote + `<br><span class="text-emerald-400/70">Scaled to current severity &amp; load.</span>`;
+            } else {
+                valueEl.textContent = '$0';
+                valueEl.style.color = '#64748B';
+                breakdownEl.textContent = 'Continue routine condition monitoring. No immediate value event detected.';
+            }
+            
+            // Update charts
+            updateCharts(currentScenario, currentParams, true);
+            
+            // Add subtle success animation to insights panel
+            const insights = document.getElementById('insights-panel');
+            insights.style.transition = 'all 0.3s ease';
+            insights.style.boxShadow = '0 0 0 1px rgba(52, 211, 153, 0.3)';
+            setTimeout(() => {
+                insights.style.boxShadow = 'none';
+            }, 1400);
+            
+            // If this is a significant fault, gently pulse the value
+            if (s.valueAvoided > 30000) {
+                setTimeout(() => {
+                    valueEl.classList.add('metric-change');
+                    setTimeout(() => valueEl.classList.remove('metric-change'), 800);
+                }, 400);
+            }
+            
+            // Update value calculator to reflect current scenario context
+            updateValueCalculator();
+        }
+
+        // Simulate progressive degradation over "time"
+        function simulateProgressiveDegradation() {
+            const originalSeverity = currentParams.severity;
+            const s = scenarios[currentScenario];
+            
+            if (currentScenario === 'healthy') {
+                // Switch to early bearing for progression demo
+                currentScenario = 'early_bearing';
+                selectPreset('early_bearing');
+                return;
+            }
+            
+            document.getElementById('analysis-status').innerHTML = 
+                `<span class="text-amber-400"><i class="fa-solid fa-clock-rotate-left fa-spin"></i> Simulating 6-week progression...</span>`;
+            
+            let step = 0;
+            const totalSteps = 6;
+            const interval = setInterval(() => {
+                step++;
+                
+                // Increase severity progressively
+                currentParams.severity = Math.min(92, Math.round(originalSeverity + (step * 9)));
+                document.getElementById('severity-slider').value = currentParams.severity;
+                document.getElementById('severity-value').textContent = currentParams.severity;
+                
+                // Re-run analysis with new params
+                runAnalysis();
+                
+                if (step >= totalSteps) {
+                    clearInterval(interval);
+                    document.getElementById('analysis-status').innerHTML = 
+                        `<span class="text-emerald-400"><i class="fa-solid fa-check-circle"></i> 6-week simulation complete. Fault progression clearly visible.</span>`;
+                    
+                    // Final dramatic value update
+                    setTimeout(() => {
+                        const valueEl = document.getElementById('value-created');
+                        if (scenarios[currentScenario].valueAvoided > 0) {
+                            valueEl.style.transition = 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                            valueEl.style.transform = 'scale(1.15)';
+                            setTimeout(() => {
+                                valueEl.style.transform = 'scale(1)';
+                            }, 650);
+                        }
+                    }, 300);
+                }
+            }, 780);
+        }
+
+        // Reset entire demo
+        function resetDemo() {
+            analysisRun = false;
+            
+            // Reset to healthy
+            currentScenario = 'healthy';
+            currentParams = { rpm: 1785, load: 78, severity: 8 };
+            
+            // Reset sliders
+            document.getElementById('rpm-slider').value = 1785;
+            document.getElementById('load-slider').value = 78;
+            document.getElementById('severity-slider').value = 8;
+            document.getElementById('rpm-value').textContent = '1785';
+            document.getElementById('load-value').textContent = '78';
+            document.getElementById('severity-value').textContent = '8';
+            
+            // Reset UI
+            document.getElementById('analysis-status').innerHTML = 'Ready for analysis • Select preset or adjust sliders';
+            document.getElementById('diagnosis-title').textContent = 'No Analysis Run';
+            document.getElementById('primary-finding').innerHTML = 'Run analysis to see detailed diagnostics and recommended actions.';
+            document.getElementById('health-score').textContent = '—';
+            document.getElementById('rul-value').textContent = '—';
+            document.getElementById('confidence-value').textContent = '—';
+            document.getElementById('value-created').textContent = '$0';
+            document.getElementById('value-created').style.color = '#64748B';
+            document.getElementById('value-breakdown').textContent = 'Run analysis to calculate avoided downtime, repair, and secondary damage costs.';
+            
+            // Reset gauge
+            const gauge = document.getElementById('health-gauge');
+            gauge.style.background = `conic-gradient(#64748B 0deg 360deg)`;
+            gauge.classList.remove('warning', 'critical');
+            
+            // Clear charts
+            if (waveformChart) {
+                waveformChart.data.labels = [];
+                waveformChart.data.datasets[0].data = [];
+                waveformChart.update('none');
+            }
+            if (spectrumChart) {
+                spectrumChart.data.labels = [];
+                spectrumChart.data.datasets[0].data = [];
+                spectrumChart.update('none');
+            }
+            
+            // Re-init preset buttons
+            initializePresets();
+        }
+
+        // Value Calculator
+        function updateValueCalculator() {
+            const fleetSize = parseInt(document.getElementById('fleet-size').value);
+            const downtimeCost = parseInt(document.getElementById('downtime-cost').value);
+            const plannedCost = parseInt(document.getElementById('planned-cost').value);
+            const earlyWarningWeeks = parseFloat(document.getElementById('early-warning').value);
+            
+            // Update display values
+            document.getElementById('fleet-size-value').textContent = fleetSize;
+            document.getElementById('downtime-cost-value').textContent = downtimeCost.toLocaleString();
+            document.getElementById('planned-cost-value').textContent = plannedCost.toLocaleString();
+            document.getElementById('early-warning-value').textContent = earlyWarningWeeks;
+            
+            // Calculate based on current scenario context + user inputs
+            const s = scenarios[currentScenario] || scenarios.healthy;
+            const baseEventValue = s.valueAvoided || 42000;
+            
+            // Scale by fleet and warning quality
+            const eventsPerYearPerMotor = 0.6; // realistic failure rate assumption
+            const annualEvents = fleetSize * eventsPerYearPerMotor;
+            
+            // Value per event adjusted by user downtime cost and early warning
+            const valuePerEvent = baseEventValue * (downtimeCost / 8200) * (earlyWarningWeeks / 8.5);
+            
+            const totalAnnual = Math.round(annualEvents * valuePerEvent);
+            
+            // ROI calculations (assume platform cost ~$28k/year for demo)
+            const platformCost = 28000;
+            const netAnnual = totalAnnual - platformCost;
+            const roiMultiple = (totalAnnual / platformCost).toFixed(1);
+            const paybackMonths = ((platformCost / (totalAnnual / 12)) || 3).toFixed(1);
+            
+            // Update DOM
+            document.getElementById('annual-savings').textContent = '$' + (totalAnnual / 1000).toFixed(0) + 'k';
+            document.getElementById('roi-multiple').textContent = roiMultiple + '×';
+            document.getElementById('payback').textContent = paybackMonths;
+            
+            // Breakdown
+            const avoidedDowntime = Math.round(valuePerEvent * 0.71);
+            const avoidedRepair = Math.round(valuePerEvent * 0.12);
+            const avoidedSecondary = Math.round(valuePerEvent * 0.17);
+            
+            document.getElementById('avoided-downtime').textContent = '$' + avoidedDowntime.toLocaleString();
+            document.getElementById('avoided-repair').textContent = '$' + avoidedRepair.toLocaleString();
+            document.getElementById('avoided-secondary').textContent = '$' + avoidedSecondary.toLocaleString();
+            document.getElementById('total-per-event').textContent = '$' + Math.round(valuePerEvent).toLocaleString();
+        }
+
+        // Contact modal functions
+        function showContactModal() {
+            document.getElementById('contact-modal').classList.remove('hidden');
+            document.getElementById('contact-modal').classList.add('flex');
+        }
+        
+        function hideContactModal() {
+            const modal = document.getElementById('contact-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+        
+        function submitContactForm() {
+            const btns = document.querySelectorAll('#contact-modal button');
+            const originalText = btns[btns.length - 1].innerHTML;
+            
+            btns[btns.length - 1].innerHTML = `<i class="fa-solid fa-check mr-2"></i> REQUEST RECEIVED`;
+            btns[btns.length - 1].disabled = true;
+            btns[btns.length - 1].classList.add('!from-emerald-500', '!to-emerald-600');
+            
+            setTimeout(() => {
+                hideContactModal();
+                
+                // Show thank you toast
+                const toast = document.createElement('div');
+                toast.className = `fixed bottom-6 right-6 bg-slate-900 border border-emerald-500/40 text-emerald-400 px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-x-3 z-[200]`;
+                toast.innerHTML = `
+                    <i class="fa-solid fa-check-circle text-xl"></i>
+                    <div>
+                        <div class="font-semibold">Thank you, Anthony.</div>
+                        <div class="text-xs text-emerald-400/70">We'll reach out within 24 hours to schedule your technical walkthrough.</div>
+                    </div>
+                `;
+                document.body.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.style.transition = 'all 0.4s ease';
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 300);
+                }, 4200);
+            }, 1650);
+        }
+
+        // Keyboard support
+        function setupKeyboardSupport() {
+            document.addEventListener('keydown', function(e) {
+                if (e.key === '/' && document.activeElement.tagName === 'BODY') {
+                    e.preventDefault();
+                    const severitySlider = document.getElementById('severity-slider');
+                    severitySlider.focus();
+                }
+                
+                if (e.key.toLowerCase() === 'r' && e.metaKey) {
+                    e.preventDefault();
+                    resetDemo();
+                }
+            });
+            
+            // Add helpful hint on first interaction
+            let hinted = false;
+            const demoArea = document.getElementById('demo');
+            demoArea.addEventListener('mouseenter', () => {
+                if (!hinted && !analysisRun) {
+                    hinted = true;
+                    setTimeout(() => {
+                        if (!analysisRun) {
+                            const status = document.getElementById('analysis-status');
+                            status.style.transition = 'opacity 0.4s';
+                            status.style.opacity = '0.6';
+                            setTimeout(() => {
+                                if (!analysisRun) status.style.opacity = '1';
+                            }, 2200);
+                        }
+                    }, 3800);
+                }
+            }, { once: true });
+        }
+
+        // Initialize everything
+        function initializeDemo() {
+            initializeTailwind();
+            initializePresets();
+            initializeCharts();
+            setupKeyboardSupport();
+            
+            // Set initial slider values
+            document.getElementById('rpm-value').textContent = currentParams.rpm;
+            document.getElementById('load-value').textContent = currentParams.load;
+            document.getElementById('severity-value').textContent = currentParams.severity;
+            
+            // Load healthy preset by default with a short delay for visual polish
+            setTimeout(() => {
+                selectPreset('healthy');
+                
+                // Run initial analysis automatically so users see immediate value
+                setTimeout(() => {
+                    runAnalysis(true);
+                    
+                    // Gentle nudge toward value calculator after 12 seconds
+                    setTimeout(() => {
+                        if (analysisRun) {
+                            const valueSection = document.getElementById('value');
+                            valueSection.style.transition = 'box-shadow 1.2s ease';
+                            valueSection.style.boxShadow = '0 0 0 1px rgba(245, 158, 11, 0.15)';
+                            
+                            setTimeout(() => {
+                                valueSection.style.boxShadow = 'none';
+                            }, 2400);
+                        }
+                    }, 12500);
+                }, 650);
+            }, 420);
+            
+            // Initialize value calculator with defaults
+            setTimeout(() => {
+                updateValueCalculator();
+            }, 800);
+            
+            // Easter egg: Press "?" to show keyboard hint
+            document.addEventListener('keypress', function(e) {
+                if (e.key === '?') {
+                    const status = document.getElementById('analysis-status');
+                    status.innerHTML = `<span class="text-sky-400">Tip: Press <span class="font-mono">R</span> + <span class="font-mono">⌘</span> to reset • Adjust sliders live after analysis</span>`;
+                    setTimeout(() => {
+                        if (analysisRun) {
+                            status.innerHTML = `<span class="text-emerald-400"><i class="fa-solid fa-check-circle"></i> Analysis complete • ${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>`;
+                        } else {
+                            status.innerHTML = 'Ready for analysis • Select preset or adjust sliders';
+                        }
+                    }, 2800);
+                }
+            });
+            
+            console.log('%c[SINE~WaiV Demo] Fully initialized. IP-safe, standalone HTML demo ready.', 'color:#64748B');
+        }
+
+        // Boot the application
+        window.onload = initializeDemo;
+    </script>
+</body>
+</html>
