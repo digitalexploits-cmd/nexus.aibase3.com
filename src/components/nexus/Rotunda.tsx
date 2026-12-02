@@ -493,6 +493,26 @@ export const Rotunda = ({ onSelect, onOpenVault }: Props) => {
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_68%,rgba(5,7,10,0.62)_100%)]" />
       <div className="absolute inset-x-0 top-0 h-24 pointer-events-none bg-gradient-to-b from-background/55 to-transparent" />
 
+      {/* Pan controls — on-screen arrows */}
+      <button
+        type="button"
+        aria-label="Pan left"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => stepH(-STEP_H)}
+        className={`absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full border border-primary/30 bg-background/45 backdrop-blur-sm text-primary flex items-center justify-center text-sm transition-opacity hover:border-primary/60 ${heading <= 0.001 ? "opacity-25 pointer-events-none" : "opacity-80"}`}
+      >
+        ◀
+      </button>
+      <button
+        type="button"
+        aria-label="Pan right"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => stepH(STEP_H)}
+        className={`absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full border border-primary/30 bg-background/45 backdrop-blur-sm text-primary flex items-center justify-center text-sm transition-opacity hover:border-primary/60 ${heading >= 0.999 ? "opacity-25 pointer-events-none" : "opacity-80"}`}
+      >
+        ▶
+      </button>
+
       {/* First-time interaction hint */}
       {hintVisible && (
         <div className="absolute bottom-10 inset-x-0 flex justify-center pointer-events-none z-20">
