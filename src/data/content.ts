@@ -229,11 +229,16 @@ export const DOCUMENTS: DocItem[] = [
   // CAPABILITY
   { id: "c_nsf", title: "NSF SBIR Phase I — Full Draft (Canonical)", bay: "capability", kind: "pdf", href: "/proposals/nsf-sbir-phase1-canonical.pdf", category: "Proposal", featured: true },
   { id: "c_sbir2", title: "SBIR Proposal (2026-07-01)", bay: "capability", kind: "pdf", href: "/proposals/sbir-proposal-2026-07-01.pdf", category: "Proposal", date: "2026-07-01" },
+  { id: "c_app_value", title: "Value Architecture — Interactive Proof", bay: "capability", kind: "html", href: "/apps/value-presentation.html", category: "Live App", description: "Compare legacy fixed-window processing against the SINE~WaiV approach across fault severities." },
+  { id: "c_app_research", title: "Research Horizon", bay: "capability", kind: "html", href: "/apps/research-horizon.html", category: "Brief", description: "One-page research brief on the program horizon." },
 
   // TECHNICAL — Doctrine videos (Sine Wave / Algorithm Data Bank)
   { id: "t_decoding", title: "Decoding the Invisible Factory", bay: "technical", kind: "video", href: "/__l5e/assets-v1/8b99b4ab-93a9-4e37-a64a-4b795e669bce/Decoding_the_Invisible_Factory.mp4", category: "Doctrine", description: "Doctrine reel on turning motor-current noise into signal.", featured: true },
   { id: "t_134hours", title: "134 Hours of Warning · Deterministic Motor Faults", bay: "technical", kind: "video", href: "/__l5e/assets-v1/e9bc8b44-813f-4d20-bf20-90202e1e779e/134_Hours_of_Warning_Extracting_Deterministic_Motor_Faults_fro.mp4", category: "Doctrine", description: "Deterministic fault extraction lead-time walkthrough." },
   { id: "t_vfd", title: "Extracting Signal from VFD Noise · SINE~WaiV", bay: "technical", kind: "video", href: "/__l5e/assets-v1/15b6ec13-a4b8-467f-b54f-ee1e1de692c1/Extracting_Signal_from_VFD_Noise_The_SINE-WaiV_Doctrine_1.mp4", category: "Doctrine", description: "Signal recovery from VFD-driven current." },
+  { id: "t_app_demo", title: "SINE~WaiV Interactive Demo", bay: "technical", kind: "html", href: "/apps/sinewaiv-demo.html", category: "Live App", featured: true, description: "Working demo — sliders drive a live spectrum, health score, and remaining-life readout." },
+  { id: "t_app_engine", title: "ESA Engine v3.1 — Analysis Workbench", bay: "technical", kind: "html", href: "/apps/esa-engine.html", category: "Live App", description: "The full workbench: motor and bearing parameters, signal-file upload, live fault-frequency computation, tabbed spectrum and report views." },
+  { id: "t_app_sentry", title: "Sentry — Live Sensor Terminal", bay: "technical", kind: "html", href: "/apps/sentry.html", category: "Live App", description: "Live sensor demo using your device microphone and magnetometer. Best experienced on a phone in Chrome." },
 
   // OPERATIONS
   { id: "o_paderborn", title: "Official Paderborn Validation Results", bay: "operations", kind: "pdf", href: "/evidence/paderborn-validation-results.pdf", category: "Validation", featured: true,
@@ -241,6 +246,7 @@ export const DOCUMENTS: DocItem[] = [
   { id: "o_femto", title: "IEEE PHM 2012 FEMTO Bearing Diagnostic Results", bay: "operations", kind: "pdf", href: "/evidence/ieee-phm-femto-bearing-results.pdf", category: "Validation",
     stats: [{ label: "Dataset", value: "FEMTO PHM 2012" }, { label: "Class", value: "Bearing" }] },
   { id: "o_evmanifest", title: "NSF Evidence Manifest", bay: "operations", kind: "text", href: "/evidence/nsf-evidence-manifest.txt", category: "Evidence" },
+  { id: "o_app_report", title: "Motor Intelligence Report — Sample", bay: "operations", kind: "html", href: "/apps/motor-intelligence-report.html", category: "Sample Report", description: "A sample of the report product: fault-energy metrics, severity placement, failure window, recommended actions." },
 
   // OPERATIONS — Field cinematics
   { id: "o_cin_1304", title: "Field Cinematic · 1304", bay: "operations", kind: "video", href: "/__l5e/assets-v1/bc68d4ac-2180-4143-b590-cadf845fe7d0/grok-video-1304fff2-9357-46c5-81ff-6a57bfc5b7d6.mp4", category: "Cinematics" },
