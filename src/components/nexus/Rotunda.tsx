@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { BRAND, type BayId } from "@/data/content";
 import { prefersReducedMotion } from "@/lib/audio";
-import rotundaAsset from "@/assets/rotunda-hero.png.asset.json";
+import rotundaHeroUrl from "@/assets/rotunda-hero.png";
 import { MediaConsole } from "@/components/nexus/MediaConsole";
 import { SkyWindow } from "@/components/nexus/SkyWindow";
 import sineWaivLogo from "@/assets/sine-waiv-logo.png.asset.json";
 
-const ROTUNDA_HERO = rotundaAsset.url;
+const ROTUNDA_HERO = rotundaHeroUrl;
 
 interface Props {
   onSelect: (id: BayId) => void;
