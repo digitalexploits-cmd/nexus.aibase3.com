@@ -499,18 +499,18 @@ export const Rotunda = ({ onSelect, onOpenVault }: Props) => {
         aria-label="Pan left"
         onPointerDown={(e) => e.stopPropagation()}
         onClick={() => stepH(-STEP_H)}
-        className={`absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full border border-primary/30 bg-background/45 backdrop-blur-sm text-primary flex items-center justify-center text-sm transition-opacity hover:border-primary/60 ${heading <= 0.001 ? "opacity-25 pointer-events-none" : "opacity-80"}`}
+        className={`absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full border border-primary/30 bg-background/45 backdrop-blur-sm text-primary flex items-center justify-center text-sm transition-opacity hover:border-primary/60 ${heading <= 0.001 ? "opacity-25 pointer-events-none" : "opacity-80"}`}
       >
-        ◀
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden><path d="M10 2 L4 8 L10 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
       </button>
       <button
         type="button"
         aria-label="Pan right"
         onPointerDown={(e) => e.stopPropagation()}
         onClick={() => stepH(STEP_H)}
-        className={`absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full border border-primary/30 bg-background/45 backdrop-blur-sm text-primary flex items-center justify-center text-sm transition-opacity hover:border-primary/60 ${heading >= 0.999 ? "opacity-25 pointer-events-none" : "opacity-80"}`}
+        className={`absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full border border-primary/30 bg-background/45 backdrop-blur-sm text-primary flex items-center justify-center text-sm transition-opacity hover:border-primary/60 ${heading >= 0.999 ? "opacity-25 pointer-events-none" : "opacity-80"}`}
       >
-        ▶
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden><path d="M6 2 L12 8 L6 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
       </button>
 
       {/* First-time interaction hint */}
