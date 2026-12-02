@@ -284,7 +284,7 @@ export const EVIDENCE: EvidenceCard[] = [
     claim: "Founder record and credential set as presented.",
     audience: "Investor",
     cta: "Open Dossier",
-    href: "https://drive.google.com/file/d/1ZrOK0iEDrS6mYOs-L0ziua8SmTCGuC9I/view",
+    href: "https://drive.google.com/file/d/1Uq0B5PDuYdBIPB-s1PmRf8tC9z4cUWzX/view?usp=drivesdk",
   },
   {
     id: "e2",
@@ -294,7 +294,8 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Research Stage",
     claim: "Physics-informed motor-current inspection framing. No field validation claimed.",
     audience: "Technical",
-    cta: "Request access",
+    cta: "Open Concept Note",
+    href: "https://drive.google.com/file/d/19FN-bqwlHNfTMLit_QKsfZzdaPTkj2TB/view?usp=drivesdk",
   },
   {
     id: "e3",
@@ -304,7 +305,8 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Prototype",
     claim: "Illustrative signal path. Illustrative only \u2014 not a validated system diagram.",
     audience: "Technical",
-    cta: "Request access",
+    cta: "Open Diagram",
+    href: "https://drive.google.com/file/d/1R6RQ2A7tU1A-05lp1T2kclQBn9yk-dVz/view?usp=drivesdk",
   },
   {
     id: "e4",
@@ -314,7 +316,8 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Hypothesis",
     claim: "Frequency-domain reasoning sketch. Requires validation before use as evidence.",
     audience: "Technical",
-    cta: "Request access",
+    cta: "Open Sketch",
+    href: "https://drive.google.com/file/d/1WZpnYe7caSb282tuCd1aRaXm3TzRpiMD/view?usp=drivesdk",
   },
   {
     id: "e5",
@@ -324,7 +327,8 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Validation Needed",
     claim: "Candidate workflow for maintenance decision support. Not yet piloted.",
     audience: "Customer",
-    cta: "Request access",
+    cta: "Open Workflow",
+    href: "https://drive.google.com/file/d/192Dgd9tSHkgpKNnomIEMd2f7UJpfOdlo/view?usp=drivesdk",
   },
   {
     id: "e6",
@@ -334,7 +338,8 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Commercial Candidate",
     claim: "Framing document for prospective pilot engagements.",
     audience: "Partner",
-    cta: "Request Brief",
+    cta: "Open Brief",
+    href: "https://drive.google.com/file/d/1JRHxJRIs2pRL7GcHeT4UC2yeuuBqXeaN/view?usp=drivesdk",
   },
   {
     id: "e7",
@@ -344,7 +349,8 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Observed",
     claim: "Current deployment state of the Nexus operating shell.",
     audience: "Public",
-    cta: "Request access",
+    cta: "Open Status",
+    href: "https://drive.google.com/file/d/1JrNMF0p9K4l604BJ6BgKMWit7L3FTmNy/view?usp=drivesdk",
   },
   {
     id: "e8",
@@ -354,7 +360,8 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Prototype",
     claim: "Draft commercialization pathway document.",
     audience: "Investor",
-    cta: "Request access",
+    cta: "Open Pathway",
+    href: "https://drive.google.com/file/d/1ltrM69dL4nuPo9S4uulQiz4_CVB6UD5j/view?usp=drivesdk",
   },
 ];
 
