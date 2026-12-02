@@ -131,13 +131,13 @@ const DECISIONS: TimelineItem[] = [
   {
     date: "June 29, 2026",
     decisionNumber: "Decision 012",
-    title: "Specific Aims / Objective Reviewer-Safe Patch Applied",
+    title: "Specific Aims / Objective",
     reason: "The Objective, Disruptive Premise, and Aims 1-3 contained language too absolute or premature for reviewer-safe Phase I framing.",
   },
   {
     date: "June 29, 2026",
     decisionNumber: "Decision 013",
-    title: "Innovation & Significance Reviewer-Safe Patch Applied",
+    title: "Innovation & Significance",
     reason: "Contained language too absolute for NSF Phase I feasibility framing, including full-state observability and preliminary SNR overclaims.",
   },
 ];
@@ -191,7 +191,7 @@ const TechnicalCanon = () => (
       <div className="flex items-baseline justify-between flex-wrap gap-3">
         <SectionEyebrow>07 / VALIDATION STATUS — LIVE EVIDENCE GRAPH</SectionEyebrow>
         <span className="mono text-[0.55rem] tracking-[0.24em] uppercase text-[#8fa3b8]">
-          BOUNDED CLAIMS · REVIEWER-SAFE
+          BOUNDED CLAIMS
         </span>
       </div>
       <p className="text-xs md:text-sm text-[#c8d4e2] leading-relaxed max-w-3xl">
