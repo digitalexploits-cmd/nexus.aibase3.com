@@ -247,6 +247,7 @@ export const DOCUMENTS: DocItem[] = [
     stats: [{ label: "Dataset", value: "FEMTO PHM 2012" }, { label: "Class", value: "Bearing" }] },
   { id: "o_evmanifest", title: "NSF Evidence Manifest", bay: "operations", kind: "text", href: "/evidence/nsf-evidence-manifest.txt", category: "Evidence" },
   { id: "o_app_report", title: "Motor Intelligence Report — Sample", bay: "operations", kind: "html", href: "/apps/motor-intelligence-report.html", category: "Sample Report", description: "A sample of the report product: fault-energy metrics, severity placement, failure window, recommended actions." },
+  { id: "o_app_dashboard", title: "ESA Dashboard — Sample Scenario", bay: "operations", kind: "html", href: "/apps/esa-dashboard.html", category: "Live App", description: "Multi-view ESA dashboard: findings, FFT analyzer, work-order generator, war room. A worked example with illustrative data, labeled as a sample scenario." },
 
   // OPERATIONS — Field cinematics
   { id: "o_cin_1304", title: "Field Cinematic · 1304", bay: "operations", kind: "video", href: "/__l5e/assets-v1/bc68d4ac-2180-4143-b590-cadf845fe7d0/grok-video-1304fff2-9357-46c5-81ff-6a57bfc5b7d6.mp4", category: "Cinematics" },
