@@ -1,0 +1,5 @@
+# Architecture rules
+- Keep validation bars in a shared data module so Bay 02 and the Claims Ledger report identical progress values.
+- Derive vault ledger records from EVIDENCE and manifest records from the installed Evidence Register; this preserves source statuses and links without inventing documents.
+- Use a single page-owned Claims Ledger dialog for both entry points to avoid stacked dialogs and divergent filter state.
+- Size the panorama with guaranteed horizontal overscan before computing travel so portrait source images still pan on wide screens.

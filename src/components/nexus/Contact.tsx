@@ -171,7 +171,7 @@ export const Contact = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                anthony-mcgee-resume.pdf
+                Résumé (PDF)
               </a>
             </div>
           </div>

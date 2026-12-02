@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Rotunda } from "@/components/nexus/Rotunda";
 import { BayShell } from "@/components/nexus/BayShell";
 import { EvidenceVault } from "@/components/nexus/EvidenceVault";
+import { ClaimsLedger } from "@/components/nexus/ClaimsLedger";
 import { Contact } from "@/components/nexus/Contact";
 import { BottomBar, TopBar } from "@/components/nexus/Chrome";
 import { IntroOverlay } from "@/components/nexus/IntroOverlay";
@@ -76,6 +77,11 @@ const bayLabel = (id: BayId) => BAYS.find((b) => b.id === id)?.title ?? id.toUpp
 const Index = () => {
   const [view, setView] = useState<View>(() => hashToView(window.location.hash));
   const [vaultOpen, setVaultOpen] = useState(false);
+  const [ledgerOpen, setLedgerOpen] = useState(false);
+  const openClaimsLedger = useCallback(() => {
+    setVaultOpen(false);
+    setLedgerOpen(true);
+  }, []);
   const [introDone, setIntroDone] = useState(false);
   const [transition, setTransition] = useState<{ label: string; kind: TransitionKind; bgImage?: string; bgVideo?: string; code?: string; tag?: string; durationMs?: number } | null>(null);
 
@@ -221,7 +227,7 @@ const Index = () => {
         onOpenVault={openVault}
       />
       <main>
-        {view === "home" && <Rotunda onSelect={goBay} onOpenVault={openVault} />}
+        {view === "home" && <Rotunda onSelect={goBay} onOpenVault={openVault} onOpenClaimsLedger={openClaimsLedger} />}
         {view !== "home" && (
           <div key={view} className="anim-bay-enter">
             <BayShell
@@ -245,7 +251,9 @@ const Index = () => {
         open={vaultOpen}
         onOpenChange={closeVault}
         onReturnToRotunda={goHome}
+        onOpenClaimsLedger={openClaimsLedger}
       />
+      <ClaimsLedger open={ledgerOpen} onOpenChange={setLedgerOpen} />
 
       {transition && (
         <BayTransition

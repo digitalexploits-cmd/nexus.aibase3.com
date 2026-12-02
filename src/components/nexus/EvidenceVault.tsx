@@ -16,6 +16,7 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onReturnToRotunda?: () => void;
+  onOpenClaimsLedger: () => void;
 }
 
 const BAYS = ["01", "02", "03", "04"] as const;
@@ -35,7 +36,7 @@ const statusTone: Record<EvidenceStatus, string> = {
   "Research Stage": "status-research",
 };
 
-export const EvidenceVault = ({ open, onOpenChange, onReturnToRotunda }: Props) => {
+export const EvidenceVault = ({ open, onOpenChange, onReturnToRotunda, onOpenClaimsLedger }: Props) => {
   const [status, setStatus] = useState<EvidenceStatus | "ALL">("ALL");
   const [bay, setBay] = useState<string>("ALL");
   const [query, setQuery] = useState("");
@@ -90,7 +91,7 @@ export const EvidenceVault = ({ open, onOpenChange, onReturnToRotunda }: Props) 
         <span className="bay-depth-orb pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full" aria-hidden="true" />
         {/* ============ HEADER BAND ============ */}
         <DialogHeader className="relative p-6 md:p-8 border-b border-[rgba(80,160,255,0.2)] bg-[linear-gradient(180deg,rgba(20,38,62,0.9),rgba(8,14,24,0.9))]">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start justify-between gap-4 flex-wrap pr-5">
             <div className="min-w-0">
               <div className="mono text-[0.6rem] tracking-[0.32em] uppercase text-[hsl(var(--interactive))]">
                 05 · EVIDENCE VAULT · SECURED ARCHIVE
@@ -106,12 +107,17 @@ export const EvidenceVault = ({ open, onOpenChange, onReturnToRotunda }: Props) 
                 bay or status, or search the whole vault.
               </DialogDescription>
             </div>
+            <div className="flex gap-2 flex-wrap">
+            <Button variant="outline" onClick={onOpenClaimsLedger} className="mono text-xs">
+              CLAIMS LEDGER
+            </Button>
             <Button
               onClick={handleReturn}
               className="bay-hover-glow shrink-0 mono tracking-widest text-[0.65rem] h-9 px-3 whitespace-nowrap"
             >
               ← RETURN TO ROTUNDA
             </Button>
+            </div>
           </div>
         </DialogHeader>
 
