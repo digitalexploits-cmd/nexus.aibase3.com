@@ -168,7 +168,8 @@ export const Contact = () => {
               <a
                 className="text-[#4db7ff] underline underline-offset-4"
                 href={RESUME_URL}
-                download
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 anthony-mcgee-resume.pdf
               </a>

@@ -5,8 +5,9 @@
  * edited without touching component code.
  *
  * TO REPLACE ASSETS:
- *  - Resume PDF: drop file at /public/resume/anthony-mcgee-resume.pdf
- *    then leave RESUME_URL as "/resume/anthony-mcgee-resume.pdf".
+ *  - Resume: RESUME_URL below points at the Google Drive copy of the
+ *    "Chronological AI Technical Solutions Resume v6". Swap the Drive file
+ *    ID there to repoint the link.
  *  - Founder headshot: replace /src/assets/founder.jpg (import used in code).
  *  - Credential files: place PDFs/images under /public/credentials/ and set
  *    each credential's `href` below to the matching path.
@@ -22,7 +23,8 @@ export const BRAND = {
   contactEmail: "briefing@aibase3.solutions",
 };
 
-export const RESUME_URL = "/resume/anthony-mcgee-resume.pdf"; // placeholder path
+export const RESUME_URL =
+  "https://drive.google.com/file/d/1UoFleF2XfsubLeoGt2Cgby1w9HL4Aw6u/view"; // Chronological AI Technical Solutions Resume v6 (Google Drive)
 
 export type BayId = "mission" | "technical" | "capability" | "operations";
 
@@ -282,6 +284,7 @@ export const EVIDENCE: EvidenceCard[] = [
     claim: "Founder record and credential set as presented.",
     audience: "Investor",
     cta: "Open Dossier",
+    href: "https://drive.google.com/file/d/1ZrOK0iEDrS6mYOs-L0ziua8SmTCGuC9I/view",
   },
   {
     id: "e2",
@@ -291,7 +294,7 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Research Stage",
     claim: "Physics-informed motor-current inspection framing. No field validation claimed.",
     audience: "Technical",
-    cta: "Open Note",
+    cta: "Request access",
   },
   {
     id: "e3",
@@ -301,7 +304,7 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Prototype",
     claim: "Illustrative signal path. Illustrative only \u2014 not a validated system diagram.",
     audience: "Technical",
-    cta: "View Diagram",
+    cta: "Request access",
   },
   {
     id: "e4",
@@ -311,7 +314,7 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Hypothesis",
     claim: "Frequency-domain reasoning sketch. Requires validation before use as evidence.",
     audience: "Technical",
-    cta: "View Sketch",
+    cta: "Request access",
   },
   {
     id: "e5",
@@ -321,7 +324,7 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Validation Needed",
     claim: "Candidate workflow for maintenance decision support. Not yet piloted.",
     audience: "Customer",
-    cta: "Open Map",
+    cta: "Request access",
   },
   {
     id: "e6",
@@ -341,7 +344,7 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Observed",
     claim: "Current deployment state of the Nexus operating shell.",
     audience: "Public",
-    cta: "View Status",
+    cta: "Request access",
   },
   {
     id: "e8",
@@ -351,7 +354,7 @@ export const EVIDENCE: EvidenceCard[] = [
     status: "Prototype",
     claim: "Draft commercialization pathway document.",
     audience: "Investor",
-    cta: "Open Draft",
+    cta: "Request access",
   },
 ];
 

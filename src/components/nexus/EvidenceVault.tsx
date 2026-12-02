@@ -261,7 +261,12 @@ export const EvidenceVault = ({ open, onOpenChange, onReturnToRotunda }: Props) 
                         variant="outline"
                         className="mono text-[0.6rem] tracking-widest h-7"
                       >
-                        <a href={e.href ?? "#contact"} onClick={() => onOpenChange(false)}>
+                        <a
+                          href={e.href ?? "#contact"}
+                          target={e.href ? "_blank" : undefined}
+                          rel={e.href ? "noopener noreferrer" : undefined}
+                          onClick={() => onOpenChange(false)}
+                        >
                           {e.cta.toUpperCase()} →
                         </a>
                       </Button>

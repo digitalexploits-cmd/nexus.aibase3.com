@@ -180,7 +180,7 @@ export const MissionBrief = ({ onOpenVault, onContact }: Props) => {
                   </Button>
                   {RESUME_AVAILABLE && (
                     <Button asChild variant="outline" className="mono tracking-widest text-[0.65rem] h-9">
-                      <a href={RESUME_URL} download>DOWNLOAD RESUME</a>
+                      <a href={RESUME_URL} target="_blank" rel="noopener noreferrer">DOWNLOAD RESUME</a>
                     </Button>
                   )}
                   <Button variant="ghost" onClick={onOpenVault} className="mono tracking-widest text-[0.65rem] h-9">
@@ -372,7 +372,7 @@ export const MissionBrief = ({ onOpenVault, onContact }: Props) => {
                   <Button onClick={onContact} className="mono tracking-widest text-[0.65rem] h-9">REQUEST BRIEFING</Button>
                   {RESUME_AVAILABLE && (
                     <Button asChild variant="outline" className="mono tracking-widest text-[0.65rem] h-9">
-                      <a href={RESUME_URL} download>DOWNLOAD RESUME</a>
+                      <a href={RESUME_URL} target="_blank" rel="noopener noreferrer">DOWNLOAD RESUME</a>
                     </Button>
                   )}
                   <Button variant="ghost" onClick={onOpenVault} className="mono tracking-widest text-[0.65rem] h-9">
