@@ -152,7 +152,7 @@ canvas{display:block;width:100%}
   <div class="hdr-right">
     <span><span class="dot"></span>SYSTEM READY</span>
     <span id="sys-time" style="font-size:10px"></span>
-    <span style="color:var(--cyan)">v3.0.0</span>
+    <span style="color:var(--cyan)">v3.1</span>
   </div>
 </header>
 
@@ -544,7 +544,7 @@ function drawFaultGrid(faults){
 
 function drawConstellation(freqs,mag,faults){
   const canvas=document.getElementById('constellation-canvas'),ctx=canvas.getContext('2d');
-  const W=canvas.offsetWidth;canvas.width=W;canvas.height=220;const H=220;
+  const W=canvas.offsetWidth;if(!W)return;canvas.width=W;canvas.height=220;const H=220;
   ctx.fillStyle='#0A0F1A';ctx.fillRect(0,0,W,H);
   const f0=parseFloat(document.getElementById('supply-freq').value),fundMag=faults.fundMag;
   const radius=Math.min(W,H)/2-36,cx=W/2,cy=H/2;

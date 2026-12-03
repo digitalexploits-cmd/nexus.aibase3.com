@@ -274,6 +274,39 @@ const sineWave: BayContent = {
   bay: "technical", // internal BayId preserved
   categories: [
     {
+      id: "live-apps",
+      label: "Live Apps",
+      icon: "grid",
+      blurb: "Working applications — run them right here in the platform.",
+      assets: [
+        {
+          id: "app-sinewaiv-demo",
+          title: "SINE~WaiV Interactive Demo",
+          kind: "html",
+          localHref: "/apps/sinewaiv-demo.html",
+          meta: "Live App · Interactive",
+          description: "Sliders drive a live spectrum, health score, and remaining-life readout.",
+          featured: true,
+        },
+        {
+          id: "app-esa-engine",
+          title: "ESA Engine — Analysis Workbench",
+          kind: "html",
+          localHref: "/apps/esa-engine.html",
+          meta: "Live App · Workbench",
+          description: "Motor and bearing parameters, signal-file upload, live fault-frequency computation.",
+        },
+        {
+          id: "app-sentry",
+          title: "Sentry — Live Sensor Terminal",
+          kind: "html",
+          localHref: "/apps/sentry.html",
+          meta: "Live App · Sensors",
+          description: "Live microphone and magnetometer terminal. Best on a phone in Chrome.",
+        },
+      ],
+    },
+    {
       id: "technical-canon",
       label: "Technical Canon",
       icon: "canon",
@@ -394,6 +427,30 @@ const sineWave: BayContent = {
 const capabilityBrief: BayContent = {
   bay: "capability",
   categories: [
+    {
+      id: "live-apps",
+      label: "Live Apps",
+      icon: "grid",
+      blurb: "Working applications — run them right here in the platform.",
+      assets: [
+        {
+          id: "app-value-proof",
+          title: "Value Architecture — Interactive Proof",
+          kind: "html",
+          localHref: "/apps/value-presentation.html",
+          meta: "Live App · Interactive",
+          description: "Legacy fixed-window vs SINE~WaiV processing across fault severities.",
+        },
+        {
+          id: "app-research-horizon",
+          title: "Research Horizon",
+          kind: "html",
+          localHref: "/apps/research-horizon.html",
+          meta: "Brief · HTML",
+          description: "One-page research brief on the program horizon.",
+        },
+      ],
+    },
     {
       id: "executive-portfolio",
       label: "Executive Portfolio",
@@ -590,6 +647,30 @@ const capabilityBrief: BayContent = {
 const operationsCenter: BayContent = {
   bay: "operations",
   categories: [
+    {
+      id: "live-apps",
+      label: "Live Apps",
+      icon: "grid",
+      blurb: "Working applications — run them right here in the platform.",
+      assets: [
+        {
+          id: "app-esa-dashboard",
+          title: "ESA Dashboard — Sample Scenario",
+          kind: "html",
+          localHref: "/apps/esa-dashboard.html",
+          meta: "Live App · Sample Scenario",
+          description: "Findings, FFT, work-order generator, war room. Worked example with illustrative data.",
+        },
+        {
+          id: "app-motor-report",
+          title: "Motor Intelligence Report — Sample",
+          kind: "html",
+          localHref: "/apps/motor-intelligence-report.html",
+          meta: "Sample Report · HTML",
+          description: "The report product: fault-energy metrics, severity placement, failure window, actions.",
+        },
+      ],
+    },
     {
       id: "project-status",
       label: "Project Status",
