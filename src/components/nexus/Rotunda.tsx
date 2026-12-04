@@ -6,12 +6,16 @@ import rotundaHeroUrl from "@/assets/rotunda-hero.png";
 import { MediaConsole } from "@/components/nexus/MediaConsole";
 import { SkyWindow } from "@/components/nexus/SkyWindow";
 import sineWaivLogo from "@/assets/sine-waiv-logo.png.asset.json";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight, ListChecks } from "lucide-react";
+import { PAN_STEP, panoramaSize } from "@/lib/panorama";
 
 const ROTUNDA_HERO = rotundaHeroUrl;
 
 interface Props {
   onSelect: (id: BayId) => void;
   onOpenVault: () => void;
+  onOpenClaimsLedger: () => void;
 }
 
 type ZoneId = BayId | "vault";
@@ -34,13 +38,13 @@ const ZONES: Zone[] = [
 ];
 
 const LOCK_THRESHOLD = 0.035;
-const STEP_H = 0.08;
+const STEP_H = PAN_STEP;
 const STEP_V = 0.15;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 
-export const Rotunda = ({ onSelect, onOpenVault }: Props) => {
+export const Rotunda = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) => {
   const reduced = prefersReducedMotion();
 
   // ---------- Reduced-motion fallback ----------
@@ -67,10 +71,16 @@ export const Rotunda = ({ onSelect, onOpenVault }: Props) => {
               </button>
             ))}
           </div>
+          <Button variant="outline" onClick={onOpenClaimsLedger}><ListChecks className="w-4 h-4 mr-2" />CLAIMS LEDGER</Button>
         </div>
       </section>
     );
   }
+
+  return <RotundaPanorama onSelect={onSelect} onOpenVault={onOpenVault} onOpenClaimsLedger={onOpenClaimsLedger} />;
+};
+
+const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) => {
 
   // ---------- First-person camera ----------
   // Initial framing differs on mobile: center on the Arch so the centerpiece,
@@ -158,6 +168,7 @@ export const Rotunda = ({ onSelect, onOpenVault }: Props) => {
   // Measured travel (both axes)
   const sectionRef = useRef<HTMLElement | null>(null);
   const worldRef = useRef<HTMLDivElement | null>(null);
+  const imageRef = useRef<HTMLImageElement | null>(null);
   const [viewW, setViewW] = useState(0);
   const [viewH, setViewH] = useState(0);
   const [worldW, setWorldW] = useState(0);
@@ -166,22 +177,22 @@ export const Rotunda = ({ onSelect, onOpenVault }: Props) => {
   const travelY = Math.max(0, worldH - viewH);
 
   const measure = useCallback(() => {
-    if (sectionRef.current) {
-      setViewW(sectionRef.current.clientWidth);
-      setViewH(sectionRef.current.clientHeight);
-    }
-    if (worldRef.current) {
-      const r = worldRef.current.getBoundingClientRect();
-      setWorldW(r.width);
-      setWorldH(r.height);
-    }
+    const section = sectionRef.current;
+    const image = imageRef.current;
+    if (!section || !image || !image.naturalWidth || !image.naturalHeight) return;
+    const width = section.clientWidth;
+    const height = section.clientHeight;
+    const size = panoramaSize(width, height, image.naturalWidth / image.naturalHeight);
+    setViewW(width);
+    setViewH(height);
+    setWorldW(size.width);
+    setWorldH(size.height);
   }, []);
 
   useEffect(() => {
     measure();
     const ro = new ResizeObserver(measure);
     if (sectionRef.current) ro.observe(sectionRef.current);
-    if (worldRef.current) ro.observe(worldRef.current);
     window.addEventListener("resize", measure);
     return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
   }, [measure]);
@@ -190,7 +201,8 @@ export const Rotunda = ({ onSelect, onOpenVault }: Props) => {
   const dragStartRef = useRef<{ x: number; y: number; heading: number; headingV: number } | null>(null);
   const onPointerDown = useCallback((e: React.PointerEvent) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
-    (e.target as Element).setPointerCapture?.(e.pointerId);
+    if ((e.target as Element).closest("button, a, input, [role='dialog']")) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
     dragStartRef.current = {
       x: e.clientX, y: e.clientY,
       heading: headingRef.current, headingV: headingVRef.current,
@@ -218,6 +230,7 @@ export const Rotunda = ({ onSelect, onOpenVault }: Props) => {
   // Keyboard
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('[role="dialog"]') || (e.target as Element).closest("input, textarea, button, select, a")) return;
       if (e.key === "ArrowLeft") { e.preventDefault(); stepH(-STEP_H); }
       else if (e.key === "ArrowRight") { e.preventDefault(); stepH(STEP_H); }
       else if (e.key === "ArrowUp") { e.preventDefault(); stepV(-STEP_V); }
@@ -249,7 +262,7 @@ export const Rotunda = ({ onSelect, onOpenVault }: Props) => {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full h-[100dvh] overflow-hidden bg-[#05070a] select-none"
+      className="relative w-full h-[100dvh] overflow-hidden bg-background select-none"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
@@ -261,17 +274,20 @@ export const Rotunda = ({ onSelect, onOpenVault }: Props) => {
           tablet/desktop uses 135dvh for a fuller first-person feel. */}
       <div
         ref={worldRef}
-        className="absolute top-0 left-0 h-[100dvh] md:h-[135dvh] w-auto"
+        className="absolute top-0 left-0"
         style={{
+          width: worldW || "100%",
+          height: worldH || "100%",
           transform: worldTransform,
           transition: worldTransition,
           willChange: "transform",
         }}
       >
         <img
+          ref={imageRef}
           src={ROTUNDA_HERO}
           alt="Nexus rotunda panorama"
-          className="block max-w-none h-[100dvh] md:h-[135dvh] w-auto"
+          className="block max-w-none w-full h-full object-cover"
           style={{ filter: "brightness(1.08) contrast(1.06) saturate(1.10)" }}
           draggable={false}
           onLoad={measure}
@@ -493,25 +509,16 @@ export const Rotunda = ({ onSelect, onOpenVault }: Props) => {
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_68%,rgba(5,7,10,0.62)_100%)]" />
       <div className="absolute inset-x-0 top-0 h-24 pointer-events-none bg-gradient-to-b from-background/55 to-transparent" />
 
-      {/* Pan controls — on-screen arrows */}
-      <button
-        type="button"
-        aria-label="Pan left"
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={() => stepH(-STEP_H)}
-        className={`absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full border border-primary/30 bg-background/45 backdrop-blur-sm text-primary flex items-center justify-center text-sm transition-opacity hover:border-primary/60 ${heading <= 0.001 ? "opacity-25 pointer-events-none" : "opacity-80"}`}
-      >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden><path d="M10 2 L4 8 L10 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-      </button>
-      <button
-        type="button"
-        aria-label="Pan right"
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={() => stepH(STEP_H)}
-        className={`absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full border border-primary/30 bg-background/45 backdrop-blur-sm text-primary flex items-center justify-center text-sm transition-opacity hover:border-primary/60 ${heading >= 0.999 ? "opacity-25 pointer-events-none" : "opacity-80"}`}
-      >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden><path d="M6 2 L12 8 L6 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-      </button>
+      <div className="absolute inset-x-0 top-1/2 z-30 flex justify-between px-3 sm:px-6 pointer-events-none">
+        <Button variant="outline" size="icon" aria-label="Pan left" title="Pan left" disabled={heading <= 0} onPointerDown={(event) => event.stopPropagation()} onClick={() => stepH(-STEP_H)} className="pointer-events-auto w-12 h-12 bg-background/90 border-primary/60 text-primary"><ChevronLeft className="w-7 h-7" /></Button>
+        <Button variant="outline" size="icon" aria-label="Pan right" title="Pan right" disabled={heading >= 1} onPointerDown={(event) => event.stopPropagation()} onClick={() => stepH(STEP_H)} className="pointer-events-auto w-12 h-12 bg-background/90 border-primary/60 text-primary"><ChevronRight className="w-7 h-7" /></Button>
+      </div>
+      <div className="absolute bottom-6 inset-x-0 z-30 flex flex-col items-center gap-3 pointer-events-none">
+        <div className="w-32 h-1 bg-secondary overflow-hidden rounded-sm" role="meter" aria-label="Pan position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(heading * 100)}>
+          <div className="w-1/4 h-full bg-primary" style={{ transform: `translateX(${heading * 300}%)`, transition: dragging ? "none" : "transform 350ms ease" }} />
+        </div>
+        <Button variant="outline" onPointerDown={(event) => event.stopPropagation()} onClick={onOpenClaimsLedger} className="pointer-events-auto bg-background/90 border-primary/60 text-primary mono text-xs"><ListChecks className="w-4 h-4 mr-2" />CLAIMS LEDGER</Button>
+      </div>
 
       {/* First-time interaction hint */}
       {hintVisible && (

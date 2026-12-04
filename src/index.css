@@ -70,6 +70,7 @@
     --tx-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
     --tx-med: 420ms cubic-bezier(0.22, 1, 0.36, 1);
     --tx-slow: 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    --technical-figure-filter: brightness(1.2) contrast(1.15);
   }
 
   .dark {
@@ -133,6 +134,7 @@
 
   /* Refined image rendering */
   img, video { image-rendering: -webkit-optimize-contrast; }
+  .technical-figure-legible { filter: var(--technical-figure-filter); }
 
   /* Smooth anchor scroll */
   html { scroll-behavior: smooth; }

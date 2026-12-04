@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, RotateCcw, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,9 @@ export function ClaimsLedger({ open, onOpenChange }: { open: boolean; onOpenChan
   const [query, setQuery] = useState("");
   const rows = useMemo(() => filterClaims(status, source, query), [status, source, query]);
   const reset = () => { setStatus("All"); setSource("All"); setQuery(""); };
+  useEffect(() => {
+    if (!open) { setStatus("All"); setSource("All"); setQuery(""); }
+  }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -152,6 +152,7 @@ export const HeroImage = ({
   meta,
   caption,
   aspect = "aspect-[21/9]",
+  legibleFigure = false,
 }: {
   src: string;
   alt: string;
@@ -160,6 +161,7 @@ export const HeroImage = ({
   meta?: string;
   caption?: string;
   aspect?: string;
+  legibleFigure?: boolean;
 }) => {
   const [open, setOpen] = useState(false);
   return (
@@ -179,10 +181,10 @@ export const HeroImage = ({
             alt={alt}
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover anim-slow-drift"
+            className={legibleFigure ? "absolute inset-0 w-full h-full object-contain technical-figure-legible" : "absolute inset-0 w-full h-full object-cover anim-slow-drift"}
           />
           <div
-            className="pointer-events-none absolute inset-0 opacity-[0.28] mix-blend-overlay"
+            className={`pointer-events-none absolute inset-0 mix-blend-overlay ${legibleFigure ? "opacity-60" : "opacity-[0.28]"}`}
             style={{
               backgroundImage:
                 "linear-gradient(rgba(212,175,55,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(212,175,55,0.35) 1px, transparent 1px)",
@@ -190,7 +192,7 @@ export const HeroImage = ({
             }}
           />
           {/* base vignette + hover intensification */}
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(5,7,10,0.7)_100%)]" />
+          <div className={legibleFigure ? "hidden" : "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(5,7,10,0.7)_100%)]"} />
           <div
             className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
             style={{
@@ -212,7 +214,7 @@ export const HeroImage = ({
             <img
               src={src}
               alt={alt}
-              className="block w-full max-h-[75vh] object-contain"
+              className={`block w-full max-h-[75vh] object-contain ${legibleFigure ? "technical-figure-legible" : ""}`}
             />
             <CornerTicks />
           </div>

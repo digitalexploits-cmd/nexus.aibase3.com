@@ -1,4 +1,5 @@
-import { AnimatedBarGraph, type BarItem } from "./AnimatedBarGraph";
+import { VALIDATION_BARS } from "@/data/validation";
+import { AnimatedBarGraph } from "./AnimatedBarGraph";
 import { NarratedSlideshow, type Slide } from "./NarratedSlideshow";
 import { DecisionTimeline, type TimelineItem } from "./DecisionTimeline";
 import { ProposalWalkthrough, type ProposalSection, type ProposalStat } from "./ProposalWalkthrough";
@@ -31,43 +32,6 @@ const MEDIA = {
 // ============================================================
 // TECHNICAL BAY — Validation Status graph
 // ============================================================
-const VALIDATION_BARS: BarItem[] = [
-  {
-    label: "Current-Domain Signal Validation",
-    value: 45,
-    status: "Active",
-    detail:
-      "Demonstrate that fault-relevant mechanical information can be extracted from motor current data. Needs: clear dataset references, baseline comparison, statistical analysis, reproducible processing notes.",
-  },
-  {
-    label: "Baseline Comparison",
-    value: 40,
-    status: "Active",
-    detail:
-      "Compare SINE~WaiV against conventional fixed-window spectral methods. Needs: defined baseline, equal observation conditions, reproducible metrics, documented analysis protocol.",
-  },
-  {
-    label: "VFD Robustness",
-    value: 15,
-    status: "Planned",
-    detail:
-      "Evaluate performance under VFD-related noise, switching artifacts, and industrial electrical interference. Needs: controlled artifact injection, stress testing, degradation measurements.",
-  },
-  {
-    label: "Statistical Separation",
-    value: 35,
-    status: "Active",
-    detail:
-      "Quantify whether SINE~WaiV produces meaningful separation between fault-relevant and baseline/noise conditions. Needs: SNR, distributional tests, confidence intervals, repeatability checks.",
-  },
-  {
-    label: "Edge Feasibility",
-    value: 5,
-    status: "Planned",
-    detail:
-      "Evaluate whether the architecture can run within practical edge-compute constraints. Needs: compute benchmark, memory estimate, power estimate, hardware target definition.",
-  },
-];
 
 type ChipTone = "ok" | "warn" | "off";
 const DATASET_CHIPS: Array<{ label: string; note: string; tone: ChipTone }> = [
@@ -201,6 +165,7 @@ const TechnicalCanon = () => (
 
       <HeroImage
         src={MEDIA.detection}
+        legibleFigure
         alt="Detection horizon — projected lead-time surface"
         eyebrow="FIG · 07A"
         label="DETECTION HORIZON — LEAD-TIME FIELD"
@@ -276,6 +241,7 @@ const TechnicalCanon = () => (
 
       <HeroImage
         src={MEDIA.spectral}
+        legibleFigure
         alt="Spectral structure extracted from broadband noise"
         eyebrow="FIG · 08A"
         label="SPECTRAL STRUCTURE FROM NOISE"
