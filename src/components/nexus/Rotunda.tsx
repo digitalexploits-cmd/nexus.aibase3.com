@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { BRAND, type BayId } from "@/data/content";
 import { prefersReducedMotion } from "@/lib/audio";
-import rotundaHeroUrl from "@/assets/rotunda-hero.png";
+import rotundaHeroAsset from "@/assets/rotunda-hero.png.asset.json";
 import { MediaConsole } from "@/components/nexus/MediaConsole";
 import { SkyWindow } from "@/components/nexus/SkyWindow";
 import sineWaivLogo from "@/assets/sine-waiv-logo.png.asset.json";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, ListChecks } from "lucide-react";
 import { PAN_STEP, panoramaSize } from "@/lib/panorama";
 
-const ROTUNDA_HERO = rotundaHeroUrl;
+const ROTUNDA_HERO = rotundaHeroAsset.url;
 
 interface Props {
   onSelect: (id: BayId) => void;
