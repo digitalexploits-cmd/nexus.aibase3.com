@@ -175,7 +175,7 @@
   /* ?weather=clear-night preview only: unmistakable night grading plus warm interior light. */
   .living-preview-night .living-grade { background: linear-gradient(to bottom, hsl(var(--environment-night) / .88) 0%, hsl(var(--environment-night) / .72) 45%, hsl(var(--environment-night) / .58) 100%); mix-blend-mode: multiply; }
   .living-preview-night .living-window { background: hsl(var(--environment-night) / .55); }
-  .living-preview-night .living-lights { background: radial-gradient(ellipse at 14% 52%, hsl(var(--primary) / .55), transparent 24%), radial-gradient(ellipse at 86% 52%, hsl(var(--primary) / .55), transparent 24%), radial-gradient(ellipse at 50% 82%, hsl(var(--primary) / .38), transparent 38%), radial-gradient(ellipse at 50% 60%, hsl(var(--primary) / .16), transparent 55%); }
+  .living-rotunda.living-preview-night .living-lights { background: radial-gradient(ellipse at 14% 52%, hsl(var(--primary) / .55), transparent 24%), radial-gradient(ellipse at 86% 52%, hsl(var(--primary) / .55), transparent 24%), radial-gradient(ellipse at 50% 82%, hsl(var(--primary) / .38), transparent 38%), radial-gradient(ellipse at 50% 60%, hsl(var(--primary) / .16), transparent 55%); }
   @media (max-width: 640px) {
     .environment-dock { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
     .environment-content-space { padding-bottom: calc(230px + env(safe-area-inset-bottom)); }
