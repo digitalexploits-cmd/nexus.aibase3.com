@@ -154,6 +154,40 @@ canvas{display:block;width:100%}
 .workspace{min-width:0}
 .tabs{overflow-x:auto;flex-shrink:0}.tab{white-space:nowrap}
 @media(max-width:768px){.guide-entry{padding:14px 16px}.guide-entry .btn{width:100%}.esa-guide{scroll-margin-top:120px}.health-panel{grid-template-columns:1fr}.health-meta{min-width:0}.h-stat{gap:12px;align-items:flex-start}.h-label,.h-val{min-width:0;overflow-wrap:anywhere}.h-val{text-align:right}.ch{flex-wrap:wrap;gap:8px}.report-block{padding:16px}.report-hdr{flex-wrap:wrap;gap:10px}}
+.guide-entry-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.btn-demo-report{background:var(--amber);color:var(--navy);border:1px solid var(--amber);font-size:14px;padding-inline:24px;text-transform:none}
+.btn-demo-report:hover{background:var(--amber);box-shadow:0 0 20px rgba(255,176,32,.3)}
+.btn-demo-report:disabled{opacity:.65;cursor:wait}
+.work-order-sample{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.08em;margin-bottom:8px}
+.work-order-actions{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--navy-b);display:flex;justify-content:flex-end}
+.work-order-actions .btn{width:auto;min-width:180px}
+#wo-content{scroll-margin-top:80px}
+.work-order-asset-grid{grid-template-columns:repeat(5,1fr)}
+#tab-report.demo-work-order #report-container,#tab-report.demo-work-order #copy-btn,#tab-report.demo-work-order #wo-btn{display:none!important}
+#tab-report.demo-work-order #wo-content{margin-top:0}
+@media(max-width:1100px){.work-order-asset-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.guide-entry-actions{width:100%}.guide-entry-actions .btn{width:100%}.work-order-actions .btn{width:100%}}
+@media print{
+  @page{margin:14mm}
+  html,body{background:#fff!important;color:#111!important;font-size:11pt;overflow:visible!important}
+  body::before,.hdr,.guide-entry,.sidebar,.stats-bar,.nexus-return-nav{display:none!important}
+  .main{display:block!important;min-height:0!important}
+  .workspace{display:block!important;padding:0!important;overflow:visible!important}
+  .workspace>*:not(#tab-report){display:none!important}
+  #tab-report{display:block!important}
+  #tab-report>*:not(#wo-container){display:none!important}
+  #wo-container{display:block!important}
+  #wo-content{display:block!important;position:static!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important;color:#111!important;box-shadow:none!important}
+  #wo-content .report-hdr{border-color:#999!important;margin-bottom:14px!important}
+  #wo-content .report-title,#wo-content .rmeta-val,#wo-content .rbody,#wo-content .rfinding,#wo-content strong{color:#111!important}
+  #wo-content .report-sub,#wo-content .rmeta-lbl,#wo-content .rsec-title{color:#444!important}
+  #wo-content .work-order-sample{color:#6b4500!important}
+  #wo-content .rmeta{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+  #wo-content .rmeta-cell,#wo-content .rfinding{background:#fff!important;border:1px solid #bbb!important;break-inside:avoid}
+  #wo-content .report-badge{background:#fff!important;color:#111!important;border:1px solid #555!important}
+  #wo-content .rsec{break-inside:avoid;margin-bottom:12px!important}
+  #wo-content .work-order-actions{display:none!important}
+}
 </style>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="256x256" href="/favicon-256.png">
@@ -179,7 +213,10 @@ canvas{display:block;width:100%}
 
 <section class="guide-entry" aria-label="ESA guided demo">
   <div><div class="card-title">60-second guided demo · Synthetic sample</div><p>Raw current → spectrum → finding. Sample data and generated recommendations are illustrative, not customer records.</p></div>
-  <button type="button" class="btn btn-primary" id="guide-start">Start guided demo</button>
+  <div class="guide-entry-actions">
+    <button type="button" class="btn btn-primary" id="guide-start">Start guided demo</button>
+    <button type="button" class="btn btn-demo-report" id="demo-work-order" onclick="runDemoWorkOrder()">Run the demo — see the report</button>
+  </div>
 </section>
 
 <div class="main">
@@ -374,7 +411,7 @@ canvas{display:block;width:100%}
 
 <script>
 'use strict';
-const S={signal:null,fftMag:null,fftFreqs:null,faults:{},health:100,analyzed:false,alerts:[],healthHistory:[],activeAsset:null,
+const S={signal:null,fftMag:null,fftFreqs:null,faults:{},health:100,analyzed:false,alerts:[],healthHistory:[],activeAsset:null,report:null,
 fleet:[
   {id:'MCC-A-01',name:'Cooling Tower Fan #1',loc:'Mech Room A',hp:75,v:480,poles:4,rpm:1775,health:null,status:'ok'},
   {id:'MCC-A-02',name:'Cooling Tower Fan #2',loc:'Mech Room A',hp:75,v:480,poles:4,rpm:1775,health:null,status:'ok'},
@@ -653,19 +690,68 @@ function generateReport(faults,health){
   const action=health>=70?'Continue normal operations. Schedule next ESA at 90-day interval.':health>=40?'Schedule inspection within 30 days. Increase monitoring to weekly.':'Immediate attention required. Schedule maintenance within 72 hours.';
   const findingsHTML=active.map(f=>`<div class="rfinding" style="border-left-color:var(--red)"><span class="ricon" style="color:var(--red)">⚠</span><div><strong style="color:var(--red)">${f.name}</strong> — ${f.conf.toFixed(0)}% confidence · ${f.db.toFixed(1)} dBc · Sideband at ${f.freq}</div></div>`).join('')+warn.map(f=>`<div class="rfinding" style="border-left-color:var(--amber)"><span class="ricon" style="color:var(--amber)">◈</span><div><strong style="color:var(--amber)">${f.name}</strong> — ${f.conf.toFixed(0)}% confidence · ${f.db.toFixed(1)} dBc · Monitor at ${f.freq}</div></div>`).join('');
   const interpHTML=active.length===0&&warn.length===0?`<div class="rbody">Current signature analysis shows no anomalous sideband activity above detection threshold. Motor electrical health score of ${health}/100 reflects normal operating parameters. Harmonic distortion within acceptable limits at ${faults.thd.toFixed(2)}% THD. Recommend continuing standard 90-day monitoring interval.</div>`:`<div class="rbody">ESA detected ${active.length} active fault signature${active.length!==1?'s':''} and ${warn.length} developing condition${warn.length!==1?'s':''} in the current waveform for ${motorId}. ${active.length?`The dominant fault signature is <strong>${active[0].name}</strong> presenting at ${active[0].conf.toFixed(0)}% confidence (${active[0].db.toFixed(1)} dBc). This sideband energy level indicates the fault is progressing and requires scheduled maintenance attention.`:''} ${faults.thd>4?`Current THD of ${faults.thd.toFixed(2)}% exceeds the 3% baseline threshold, suggesting harmonic pollution in the supply or internal winding distress.`:''} Slip frequency of ${(faults.slip*100).toFixed(2)}% is within normal range for load conditions.</div>`;
+  S.report={motorId,hp,volt,now,active,warn,badgeCls,badgeTxt,dominant,action};
   document.getElementById('report-container').innerHTML=`<div class="report-block" id="report-content"><div class="report-hdr"><div><div class="report-title">MOTOR INTELLIGENCE REPORT</div><div class="report-sub">${motorId} · ${hp}HP / ${volt}V · Generated ${now}</div><div class="report-sub" style="color:var(--cyan);margin-top:4px">AI Base³ Solutions · EBMI Credentialed · 27,000+ hrs field experience</div></div><div class="report-badge ${badgeCls}">${badgeTxt}</div></div><div class="rmeta"><div class="rmeta-cell"><div class="rmeta-lbl">Health Score</div><div class="rmeta-val" style="color:${health>=70?'#00D4FF':health>=40?'#FFB020':'#FF3B5C'};font-size:22px">${health}<span style="font-size:12px">/100</span></div></div><div class="rmeta-cell"><div class="rmeta-lbl">THD</div><div class="rmeta-val" style="color:${faults.thd>5?'#FF3B5C':faults.thd>3?'#FFB020':'#00FF88'}">${faults.thd.toFixed(2)}%</div></div><div class="rmeta-cell"><div class="rmeta-lbl">Slip Frequency</div><div class="rmeta-val">${(faults.slip*100).toFixed(2)}%</div></div><div class="rmeta-cell"><div class="rmeta-lbl">Active Faults</div><div class="rmeta-val" style="color:${active.length>0?'#FF3B5C':'#00FF88'}">${active.length} detected</div></div></div>${findingsHTML?`<div class="rsec"><div class="rsec-title">Active Findings</div>${findingsHTML}</div>`:''}<div class="rsec"><div class="rsec-title">Interpretation</div>${interpHTML}</div><div class="rsec"><div class="rsec-title">Recommended Action</div><div class="rbody">${action}</div></div><div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--navy-b);font-family:var(--mono);font-size:10px;color:var(--muted)">Analysis: MCSA · FFT: Hann window, ${S.fftFreqs?S.fftFreqs.length:'—'} bins · 65536pt Cooley-Tukey · Bearing: ${document.getElementById('bearing-model').value} · Thresholds per IEEE 1068</div></div>`;
   document.getElementById('copy-btn').style.display='block';
   document.getElementById('wo-btn').style.display=active.length?'block':'none';
 }
 
-function generateWorkOrder(){
-  if(!S.faults)return;
-  const keys=['brb','bpfo','bpfi','bsf','ecc','unb'],active=keys.filter(k=>S.faults[k].conf>=50).map(k=>S.faults[k]);
-  if(!active.length)return;
-  const motorId=document.getElementById('motor-id').value,hp=document.getElementById('motor-hp').value,volt=document.getElementById('motor-v').value,now=new Date().toLocaleString();
-  const priority=S.health<40?'CRITICAL — 72 HRS':S.health<70?'HIGH — 30 DAYS':'MEDIUM — 90 DAYS';
-  document.getElementById('wo-container').innerHTML=`<div class="report-block" style="border-left-color:var(--amber);margin-top:16px" id="wo-content"><div class="report-hdr"><div><div class="report-title" style="font-size:15px">MAINTENANCE WORK ORDER</div><div class="report-sub">WO-${Date.now().toString().slice(-6)} · ${motorId} · ${now}</div></div><div class="report-badge badge-warn">${priority}</div></div><div class="rmeta" style="grid-template-columns:repeat(3,1fr)"><div class="rmeta-cell"><div class="rmeta-lbl">Asset</div><div class="rmeta-val">${motorId}</div></div><div class="rmeta-cell"><div class="rmeta-lbl">Rating</div><div class="rmeta-val">${hp}HP / ${volt}V</div></div><div class="rmeta-cell"><div class="rmeta-lbl">Health Score</div><div class="rmeta-val" style="color:var(--amber)">${S.health}/100</div></div></div><div class="rsec"><div class="rsec-title">Fault Findings</div>${active.map(f=>`<div class="rfinding" style="border-left-color:var(--red)"><span class="ricon" style="color:var(--red)">⚠</span><div><strong style="color:var(--red)">${f.name}</strong> — ${f.conf.toFixed(0)}% confidence · ${f.db.toFixed(1)} dBc</div></div>`).join('')}</div><div class="rsec"><div class="rsec-title">Required Actions</div><div class="rbody" style="font-family:var(--mono);font-size:11px;line-height:2">${active.map((f,i)=>`${i+1}. ${f.name}: Inspect and repair/replace as indicated. Verify with follow-up ESA within 14 days post-maintenance.`).join('<br>')}</div></div><div class="rsec"><div class="rsec-title">Safety Notes</div><div class="rbody" style="font-family:var(--mono);font-size:11px">Lock out / tag out per NFPA 70E before physical inspection. ESA diagnosis performed non-intrusively — motor was not shut down for this analysis.</div></div><div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--navy-b);font-family:var(--mono);font-size:10px;color:var(--muted)">Issued by: AI Base³ Solutions · Anthony McGee, Lead ESA Analyst · EBMI Credentialed · ai-base-3.durable.site</div></div>`;
+function generateWorkOrder(synthetic=false){
+  if(!S.analyzed||!S.report)return;
+  const {motorId,hp,volt,now,active,warn,badgeCls,badgeTxt,action}=S.report;
+  const keys=['brb','bpfo','bpfi','bsf','ecc','unb'];
+  const dominantFault=active[0]||warn[0]||null;
+  const dominantKey=dominantFault?keys.find(k=>S.faults[k]===dominantFault):null;
+  const faultCodes={brb:'BRB',bpfo:'BPFO',bpfi:'BPFI',bsf:'BSF',ecc:'Eccentricity',unb:'Unbalance'};
+  const dominant=dominantFault?`${dominantFault.name} / ${faultCodes[dominantKey]}`:'None detected';
+  const secondary=[...active,...warn].filter(f=>f!==dominantFault);
+  const priority=S.health>=70?'Routine / Monitor — no shutdown; next ESA in 90 days':S.health>=40?'Monitor — inspection within 30 days; increase monitoring to weekly':'Immediate — maintenance within 72 hours';
+  const secondaryHTML=secondary.length?secondary.map(f=>`<div class="rfinding"><div><strong>${f.name}</strong> — ${f.conf.toFixed(0)}% confidence · ${f.db.toFixed(1)} dBc · ${f.freq}</div></div>`).join(''):'<div class="rbody">No secondary findings above the displayed monitor threshold.</div>';
+  const sampleHeader=synthetic?'<div class="work-order-sample">SAMPLE / SYNTHETIC — WORKED EXAMPLE</div><div class="report-sub" style="margin-bottom:12px">Synthetic sample — not a plant measurement.</div>':'';
+  document.getElementById('wo-container').innerHTML=`<div class="report-block" style="border-left-color:var(--amber);margin-top:16px" id="wo-content"><div class="report-hdr"><div>${sampleHeader}<div class="rmeta-lbl">Work order title</div><div class="report-title" id="wo-title" tabindex="-1">ESA WORK ORDER — ${motorId}</div><div class="report-sub">Generated ${now}</div></div><div class="report-badge ${badgeCls}">${badgeTxt}</div></div><div class="rsec"><div class="rsec-title">Asset / machine identification</div><div class="rmeta work-order-asset-grid"><div class="rmeta-cell"><div class="rmeta-lbl">Motor ID / Tag</div><div class="rmeta-val">${motorId}</div></div><div class="rmeta-cell"><div class="rmeta-lbl">HP</div><div class="rmeta-val">${hp} HP</div></div><div class="rmeta-cell"><div class="rmeta-lbl">Voltage</div><div class="rmeta-val">${volt} V</div></div><div class="rmeta-cell"><div class="rmeta-lbl">Poles</div><div class="rmeta-val">${document.getElementById('motor-poles').value}</div></div><div class="rmeta-cell"><div class="rmeta-lbl">Bearing model</div><div class="rmeta-val">${document.getElementById('bearing-model').value}</div></div></div></div><div class="rsec"><div class="rsec-title">Fault classification</div><div class="rfinding" style="border-left-color:var(--amber)"><div><strong>Dominant fault</strong><br>${dominant}</div></div><div class="rmeta-lbl" style="margin:10px 0 6px">Secondary findings</div>${secondaryHTML}</div><div class="rsec"><div class="rsec-title">Severity and health readout</div><div class="rmeta"><div class="rmeta-cell"><div class="rmeta-lbl">Severity</div><div class="rmeta-val">${badgeTxt}</div></div><div class="rmeta-cell"><div class="rmeta-lbl">Health score</div><div class="rmeta-val">${S.health}/100</div></div><div class="rmeta-cell"><div class="rmeta-lbl">Slip</div><div class="rmeta-val">${(S.faults.slip*100).toFixed(2)}%</div></div><div class="rmeta-cell"><div class="rmeta-lbl">THD</div><div class="rmeta-val">${S.faults.thd.toFixed(2)}%</div></div></div></div><div class="rsec"><div class="rsec-title">Recommended action</div><div class="rbody">${action}</div></div><div class="rsec"><div class="rsec-title">Urgency / priority window</div><div class="rbody">${priority}</div></div><div class="work-order-actions"><button type="button" class="btn btn-secondary" onclick="printWorkOrder()">Print work order</button></div></div>`;
 }
+
+let demoWorkOrderLoading=false;
+let openingAnalysis=null;
+async function runDemoWorkOrder(){
+  if(demoWorkOrderLoading)return;
+  demoWorkOrderLoading=true;
+  const button=document.getElementById('demo-work-order');
+  button.disabled=true;
+  button.textContent='Building work order…';
+  try{
+    if(openingAnalysis)await openingAnalysis;
+    S.signal=null;
+    S.activeAsset=null;
+    document.getElementById('motor-id').value='P-PUMP-07';
+    document.getElementById('motor-hp').value='75';
+    document.getElementById('motor-v').value='480';
+    document.getElementById('motor-poles').value='4';
+    document.getElementById('rotor-bars').value='48';
+    document.getElementById('supply-freq').value='60';
+    document.getElementById('nameplate-rpm').value='1775';
+    document.getElementById('sample-rate').value='12000';
+    document.getElementById('sig-type').value='current';
+    document.getElementById('bearing-model').value='6205';
+    loadBearing('6205');
+    document.getElementById('fault-scenario').value='bearing_outer';
+    renderFleet();
+    await runAnalysis();
+    generateWorkOrder(true);
+    document.getElementById('tab-report').classList.add('demo-work-order');
+    switchTab('report');
+    requestAnimationFrame(()=>{
+      const workOrder=document.getElementById('wo-content');
+      workOrder.scrollIntoView({block:'start'});
+      document.getElementById('wo-title').focus({preventScroll:true});
+    });
+  }finally{
+    demoWorkOrderLoading=false;
+    button.disabled=false;
+    button.textContent='Run the demo — see the report';
+  }
+}
+function printWorkOrder(){window.print();}
 
 function copyReport(){
   const el=document.getElementById('report-content');if(!el)return;
@@ -679,6 +765,7 @@ function updateRevenue(){
 }
 
 async function runAnalysis(){
+  if(!demoWorkOrderLoading)document.getElementById('tab-report').classList.remove('demo-work-order');
   const scenario=document.getElementById('fault-scenario').value,fs=parseFloat(document.getElementById('sample-rate').value);
   const fill=document.getElementById('loading-fill');fill.style.width='0%';let p=0;
   const timer=setInterval(()=>{p=Math.min(90,p+Math.random()*15);fill.style.width=p+'%';},80);
@@ -728,7 +815,7 @@ function init(){
   dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});
   dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
   dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0])loadFile({target:{files:e.dataTransfer.files}});});
-  setTimeout(()=>{document.getElementById('fault-scenario').value='bearing_outer';runAnalysis();},400);
+  setTimeout(()=>{if(!demoWorkOrderLoading){document.getElementById('fault-scenario').value='bearing_outer';openingAnalysis=runAnalysis();}},400);
 }
 document.addEventListener('DOMContentLoaded',init);
 </script>
