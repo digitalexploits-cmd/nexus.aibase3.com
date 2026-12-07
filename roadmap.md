@@ -1,6 +1,7 @@
-# Replay control, weather previews, and Nexus favicon
-- [x] Add a discreet footer Replay intro control that clears the saved intro flag and reloads.
-- [x] Add validated weather query previews with unit coverage while preserving live-weather defaults and motion safeguards.
-- [x] Replace the default favicon with a Nexus navy/gold SVG, 256px PNG, and multi-size ICO across all HTML entry points.
-- [x] Verify lint, tests, automatic build, and the three features in the preview.
-- [ ] Commit and publish to the existing Nexus domain.
+# Clear-day and clear-night preview verification
+- [x] Confirm clear-day forces bright midday with lights off, including during live night.
+- [x] Confirm clear-night forces dark night grading with lights on, including during live day.
+- [x] Confirm condition-only previews retain live solar timing and ordinary visits remain unchanged.
+- [x] Verify both forced phases on desktop and mobile in the preview and published site.
+- [x] Pass lint, all 74 tests, and the automatic build.
+- [ ] Commit and publish the verification update.

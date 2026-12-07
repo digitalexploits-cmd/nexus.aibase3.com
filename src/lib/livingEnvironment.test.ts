@@ -31,10 +31,26 @@ describe('weather-driven living scenes', () => {
   ])('maps the weather preview %s without changing live weather data', (value, expected) => {
     expect(parseWeatherPreview(`?weather=${value}`)).toEqual(expected);
   });
-  it('preserves live solar timing for condition-only previews and ignores unknown values', () => {
+  it('forces clear-day and clear-night against the live solar phase', () => {
+    const liveNight = livingState(weather, new Date('2026-12-07T03:45:00Z'));
+    const liveDay = livingState(weather, new Date('2026-12-06T18:00:00Z'));
+
+    expect(liveNight?.phase).toBe('night');
+    expect(applyWeatherPreview(liveNight, '?weather=clear-day')).toEqual({ phase: 'midday', effect: 'clear', lightsOn: false });
+    expect(applyWeatherPreview(liveDay, '?weather=clear-day')).toEqual({ phase: 'midday', effect: 'clear', lightsOn: false });
+    expect(liveDay?.phase).toBe('midday');
+    expect(applyWeatherPreview(liveDay, '?weather=clear-night')).toEqual({ phase: 'night', effect: 'clear', lightsOn: true });
+    expect(applyWeatherPreview(liveNight, '?weather=clear-night')).toEqual({ phase: 'night', effect: 'clear', lightsOn: true });
+  });
+  it.each(['rain', 'snow', 'storm', 'fog', 'clouds'])('keeps live solar timing for the %s condition-only preview', (value) => {
+    const liveNight = livingState(weather, new Date('2026-12-07T03:45:00Z'));
+    const liveDay = livingState(weather, new Date('2026-12-06T18:00:00Z'));
+
+    expect(applyWeatherPreview(liveNight, `?weather=${value}`)).toEqual({ ...liveNight, effect: value });
+    expect(applyWeatherPreview(liveDay, `?weather=${value}`)).toEqual({ ...liveDay, effect: value });
+  });
+  it('leaves visitors without a valid preview override on live weather', () => {
     const live = livingState(weather, new Date('2026-12-07T03:45:00Z'));
-    expect(applyWeatherPreview(live, '?weather=rain')).toEqual({ ...live, effect: 'rain' });
-    expect(applyWeatherPreview(live, '?weather=clear-night')).toEqual({ phase: 'night', effect: 'clear', lightsOn: true });
     expect(applyWeatherPreview(live, '?weather=unknown')).toBe(live);
     expect(applyWeatherPreview(live, '')).toBe(live);
     expect(applyWeatherPreview(null, '?weather=rain')).toBeNull();
