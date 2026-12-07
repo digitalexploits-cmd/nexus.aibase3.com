@@ -39,6 +39,31 @@
       radial-gradient(ellipse at 80% 100%, rgba(255,34,68,0.04) 0%, transparent 50%);
   }
 
+  .sample-report-banner {
+    padding: 16px 24px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--nexus-border);
+    background: var(--nexus-background);
+  }
+  .sample-report-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--nexus-gold);
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+  }
+  .sample-report-banner p {
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 72ch;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 768px) {
+    .sample-report-banner { padding: 14px 16px; }
+  }
+
   /* HEADER */
   .header {
     display: flex;
@@ -317,6 +342,11 @@
 <link rel="stylesheet" href="/apps/nexus-access.css">
 </head>
 <body>
+
+<section class="sample-report-banner" aria-labelledby="sample-report-eyebrow">
+  <div class="sample-report-eyebrow" id="sample-report-eyebrow">SAMPLE REPORT · SYNTHETIC WORKED EXAMPLE</div>
+  <p>You are looking at a motor intelligence report — a synthetic worked example, not a plant measurement or a customer record. Read it in three steps: the asset, then the finding, then the recommended action.</p>
+</section>
 
 <!-- HEADER -->
 <div class="header">
