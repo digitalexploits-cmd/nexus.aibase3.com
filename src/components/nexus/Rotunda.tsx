@@ -4,7 +4,7 @@ import { BRAND, type BayId } from "@/data/content";
 import { prefersReducedMotion } from "@/lib/audio";
 import rotundaHeroAsset from "@/assets/rotunda-hero.png.asset.json";
 import { MediaConsole } from "@/components/nexus/MediaConsole";
-import { SkyWindow } from "@/components/nexus/SkyWindow";
+import { LivingEnvironment } from "@/components/nexus/LivingEnvironment";
 import sineWaivLogo from "@/assets/sine-waiv-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, ListChecks } from "lucide-react";
@@ -53,6 +53,7 @@ export const Rotunda = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =>
       <section className="relative h-[100dvh] w-full overflow-hidden bg-[#05070a]">
         <img src={ROTUNDA_HERO} alt="Nexus rotunda" className="absolute inset-0 w-full h-full object-cover opacity-70" draggable={false} />
         <div className="absolute inset-0 bg-background/60" />
+        <LivingEnvironment scene="rotunda" />
         <div className="relative z-10 h-full flex flex-col items-center justify-center gap-4 container">
           <h1 className="mono text-primary text-lg tracking-[0.32em]">NEXUS ROTUNDA</h1>
           <p className="mono text-xs text-muted-foreground tracking-widest">SELECT A ZONE</p>
@@ -87,7 +88,8 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
   // right-leg river, and Busch Stadium all read on a narrow viewport.
   const isMobileInitial = typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
   const [heading, setHeading] = useState(isMobileInitial ? 0.50 : 0.30);
-  const [headingV, setHeadingV] = useState(isMobileInitial ? 0.55 : 0.60);
+  // Upward camera framing crops floor only; the original image and world proportions stay intact.
+  const [headingV, setHeadingV] = useState(0.22);
   const [dragging, setDragging] = useState(false);
   const [snapping, setSnapping] = useState(false);
   const [hintVisible, setHintVisible] = useState(() => {
@@ -293,6 +295,7 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
           onLoad={measure}
         />
 
+        <LivingEnvironment scene="rotunda" />
         {/* Atmospheric light washes */}
         <div className="absolute inset-0 pointer-events-none mix-blend-screen bg-[radial-gradient(ellipse_at_14%_38%,rgba(110,200,255,0.18)_0%,transparent_45%)]" />
         <div className="absolute inset-0 pointer-events-none mix-blend-screen bg-[radial-gradient(ellipse_at_86%_88%,rgba(255,180,100,0.16)_0%,transparent_52%)]" />
@@ -487,14 +490,8 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
       </div>
 
       {/* Living exterior — subtle sky-life ambient over the whole scene */}
-      <div aria-hidden className="bay-exterior-life" />
       {/* Wind-swayed tree branches — clipped to a thin outer sliver so they never bleed into the interior */}
-      <div aria-hidden className="sky-storm-band branches-only">
-        <div className="bay-hero-branch left" />
-        <div className="bay-hero-branch right" />
-      </div>
       {/* Drifting clouds through the dome oculus / upper glass — clipped, never inside */}
-      <SkyWindow top={0} left={12} right={12} bottom={72} branchRight debugLabel="rotunda dome" />
 
       {/* PREMIUM LIGHTING RIG — cinematic key/fill/rim/bloom/grade */}
       <div aria-hidden className="premium-lighting" style={{ ["--bay-accent" as any]: "#4db7ff" }}>

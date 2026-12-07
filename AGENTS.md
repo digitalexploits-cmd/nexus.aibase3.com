@@ -6,3 +6,5 @@
 - Keep ESA onboarding in a separate static guidance script that calls existing workbench functions; walkthrough changes must not alter signal processing or classification.
 - Mount ambient controls once outside route views, create audio only on explicit Play, and reserve bottom scroll space; navigation must preserve playback without covering footer content.
 - Share live St. Louis weather through one subscribed external store with a 20-minute refresh; clear failed responses instead of displaying fabricated or stale weather.
+- Composite living weather as pointer-transparent layers over existing scene media; derive solar state from the Chicago clock and fetched sunrise/sunset, and pause canvases when hidden, offscreen, or reduced-motion is requested.
+- Reframe the rotunda by its initial vertical camera position only; retain the original full-resolution asset, aspect ratio, and panorama travel.

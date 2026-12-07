@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "@/lib/audio";
+import { LivingEnvironment } from './LivingEnvironment';
 
 interface Props {
   onComplete: () => void;
@@ -115,6 +116,7 @@ export const IntroOverlay = ({ onComplete }: Props) => {
         onAbort={finish}
       />
 
+      <LivingEnvironment scene="stadium" />
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(2,4,8,0.85)_100%)]" />
 
       <button

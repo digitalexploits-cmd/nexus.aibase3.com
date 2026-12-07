@@ -1,0 +1,16 @@
+import type { StLouisWeather } from '@/services/stLouisWeather';
+
+export type LivingPhase = 'dawn' | 'midday' | 'dusk' | 'night';
+export type LivingEffect = 'clear' | 'clouds' | 'rain' | 'storm' | 'snow' | 'fog';
+export function livingState(weather: StLouisWeather, date: Date) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date);
+  const minutes = Number(parts.find(p => p.type === 'hour')?.value) * 60 + Number(parts.find(p => p.type === 'minute')?.value);
+  const solarMinutes = (iso: string) => { const time = iso.split('T')[1]; if (!time) return NaN; const [h, m] = time.split(':').map(Number); return h * 60 + m; };
+  const sunrise = solarMinutes(weather.sunrise), sunset = solarMinutes(weather.sunset);
+  if (!Number.isFinite(sunrise) || !Number.isFinite(sunset)) return null;
+  const phase: LivingPhase = minutes < sunrise || minutes >= sunset ? 'night' : minutes < sunrise + 45 ? 'dawn' : minutes >= sunset - 45 ? 'dusk' : 'midday';
+  const code = weather.weatherCode;
+  const effect: LivingEffect = [95, 96, 99].includes(code) ? 'storm' : [71, 73, 75, 77, 85, 86].includes(code) ? 'snow' : [45, 48].includes(code) ? 'fog' : [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code) ? 'rain' : code >= 2 && code <= 3 ? 'clouds' : 'clear';
+  return { phase, effect, lightsOn: phase === 'night' || phase === 'dusk' };
+}
+export const livingParticleLimit = (width: number) => width <= 640 ? 28 : 70;

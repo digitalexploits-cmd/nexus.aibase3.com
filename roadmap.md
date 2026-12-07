@@ -1,4 +1,6 @@
-# Run 1 — priorities C and D only
-- [x] Verify four freely licensed direct instrumental tracks and add a manual-play, lazy-loading site-wide player; omit nature tracks because direct Wikimedia files returned HTTP 403.
-- [x] Add live St. Louis CT time and shared Open-Meteo weather refreshed every 20 minutes, hidden on failure.
-- [x] Test playback, switching, no pre-play downloads, weather, and mobile placement; verify automatic checks and commit without publishing.
+# Run 1 — priorities E and F plus corrections
+- [x] Search all Contact text and verify the exact analytics notice in preview; no stale occurrence remains.
+- [x] Try one Pixabay source; candidate MP3 requests returned 403, so keep the four verified music tracks unchanged.
+- [x] Add shared weather/time-driven living overlays to existing rotunda, founder office in Mission, and stadium intro imagery.
+- [x] Reframe rotunda via its CSS transform camera position only, preserving full-quality source and previous commit.
+- [x] Verify desktop/mobile live night state, effects, framing, tests, and automatic build; commit without publishing.

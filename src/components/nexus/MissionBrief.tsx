@@ -17,6 +17,7 @@ import { CredentialsDialog } from "./CredentialsDialog";
 import { OfficialCertificationsGallery } from "./OfficialCertificationsGallery";
 import llcCert from "@/assets/ai-base3-llc-certificate.jpg.asset.json";
 import whiteHouseLetter from "@/assets/white-house-letter.jpg.asset.json";
+import { LivingEnvironment } from './LivingEnvironment';
 
 interface Props {
   onOpenVault: () => void;
@@ -76,6 +77,7 @@ export const MissionBrief = ({ onOpenVault, onContact }: Props) => {
           onError={() => setBgLoaded(true)}
         />
         {/* Dim the exterior (upper window band) — dusk outside */}
+        <LivingEnvironment scene="office" />
         <div className="absolute inset-x-0 top-0 h-[55%] pointer-events-none bg-[linear-gradient(180deg,rgba(4,8,16,0.55)_0%,rgba(4,8,16,0.28)_60%,transparent_100%)]" />
         {/* Interior accent lighting — warm key + cool rim */}
         <div className="absolute inset-0 pointer-events-none mix-blend-screen bg-[radial-gradient(ellipse_at_18%_60%,rgba(255,195,130,0.28)_0%,transparent_48%)]" />

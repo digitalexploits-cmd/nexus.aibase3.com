@@ -22,6 +22,7 @@ import { MediaConsole } from "./MediaConsole";
 import { BayCanon } from "./BayCanon";
 import { DocumentShelf } from "./DocumentShelf";
 import { SkyWindow } from "./SkyWindow";
+import { LivingEnvironment } from "./LivingEnvironment";
 import llcCert from "@/assets/ai-base3-llc-certificate.jpg.asset.json";
 import whiteHouseLetter from "@/assets/white-house-letter.jpg.asset.json";
 
@@ -150,14 +151,14 @@ export const BayShell = ({
           onError={() => setHeroLoaded(true)}
         />
         {/* Living exterior — subtle sky-life ambient, never paints clouds through the room */}
-        <div aria-hidden className="bay-exterior-life" />
+        {bayId === 'mission' ? <LivingEnvironment scene="office" /> : <div aria-hidden className="bay-exterior-life" />}
         {/* Wind-swayed tree branches — clipped to a thin outer sliver so they never bleed into the interior */}
-        <div aria-hidden className="sky-storm-band branches-only">
+        {bayId !== 'mission' && <div aria-hidden className="sky-storm-band branches-only">
           <div className="bay-hero-branch left" />
           <div className="bay-hero-branch right" />
-        </div>
+        </div>}
         {/* Drifting clouds + distant lightning, clipped to the sky/window band of the hero */}
-        <SkyWindow
+        {bayId !== 'mission' && <SkyWindow
           top={windowRect?.top ?? 2}
           left={windowRect?.left ?? 2}
           right={windowRect?.right ?? 2}
@@ -165,7 +166,7 @@ export const BayShell = ({
           branchLeft={windowRect?.branchLeft}
           branchRight={windowRect?.branchRight ?? true}
           debugLabel={`${bayMeta.title} sky`}
-        />
+        />}
 
         {/* PREMIUM LIGHTING RIG — inherits --bay-accent from the section */}
         <div aria-hidden className="premium-lighting">
