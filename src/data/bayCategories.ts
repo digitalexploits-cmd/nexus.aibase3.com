@@ -21,7 +21,7 @@
  */
 
 import type { BayId } from "./content";
-import { OFFICIAL_CERTIFICATIONS, driveViewUrl } from "./officialCertifications";
+import { OFFICIAL_CERTIFICATIONS, VERIFIED_CERTIFICATION_COUNT, driveViewUrl } from "./officialCertifications";
 
 export type AssetKind =
   | "pdf"
@@ -187,7 +187,7 @@ const missionBrief: BayContent = {
       id: "credentials",
       label: "Credentials",
       icon: "certificate",
-      blurb: `${OFFICIAL_CERTIFICATIONS.length} verified certificates on file — Google, Google Cloud, Anthropic, OpenAI, and more.`,
+      blurb: `${VERIFIED_CERTIFICATION_COUNT} verified certificates on file — Google, Google Cloud, Anthropic, OpenAI, and more.`,
     },
     {
       id: "portfolio",

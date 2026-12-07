@@ -1,6 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { CREDENTIALS, CREDENTIAL_ISSUER_ORDER } from "@/data/content";
+import { VERIFIED_CERTIFICATION_COUNT } from "@/data/officialCertifications";
 
 interface Props {
   open: boolean;
@@ -29,7 +30,7 @@ export const CredentialsDialog = ({ open, onOpenChange }: Props) => {
           <div className="flex items-center gap-3 mb-3">
             <div className="mono text-[0.65rem] tracking-[0.28em] uppercase text-[#4db7ff]">CREDENTIALS</div>
             <div className="h-px flex-1 bg-[rgba(130,205,255,0.22)]" />
-            <div className="mono text-[0.55rem] tracking-[0.24em] text-[#8fa3b8]">{String(CREDENTIALS.length).padStart(2, "0")}</div>
+            <div className="mono text-[0.55rem] tracking-[0.24em] text-[#8fa3b8]">{String(VERIFIED_CERTIFICATION_COUNT).padStart(2, "0")}</div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {CREDENTIAL_ISSUER_ORDER.map((issuer) => {

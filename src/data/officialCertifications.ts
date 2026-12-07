@@ -12,6 +12,11 @@ export interface OfficialCertification {
 const drive = (id: string) => `https://drive.google.com/file/d/${id}/view`;
 export const driveViewUrl = drive;
 
+/** Owner-verified total of professional certifications (Dec 2026).
+ *  OFFICIAL_CERTIFICATIONS below is the subset that has a rendered file in-app;
+ *  the displayed total uses this figure. */
+export const VERIFIED_CERTIFICATION_COUNT = 50;
+
 export const OFFICIAL_CERTIFICATIONS: OfficialCertification[] = [
   { file: "Google_AI_Essentials.jpg", title: "Google AI Essentials", issuer: "Google", driveId: "1RNJ24pBlSTklp3mbiSw7O2Vta78dcx_M" },
   { file: "Google_AI_Pro.jpg", title: "Google AI Pro", issuer: "Google", driveId: "14TTd4Swp5TJ-SPtdpN0kx9B8d26bTRyA" },

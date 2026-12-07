@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { OFFICIAL_CERTIFICATIONS, driveViewUrl, type OfficialCertification } from "@/data/officialCertifications";
+import { OFFICIAL_CERTIFICATIONS, VERIFIED_CERTIFICATION_COUNT, driveViewUrl, type OfficialCertification } from "@/data/officialCertifications";
 import { downloadCertificate } from "@/lib/downloads";
 
 // Full-width image gallery of the official certification badges/certificates.
@@ -14,7 +14,7 @@ export const OfficialCertificationsGallery = () => {
           05B / OFFICIAL CERTIFICATIONS · GALLERY
         </div>
         <div className="mono text-[0.6rem] tracking-[0.28em] uppercase text-[#8fa3b8]">
-          {OFFICIAL_CERTIFICATIONS.length} CERTIFICATES ON FILE
+          {VERIFIED_CERTIFICATION_COUNT} CERTIFICATES ON FILE
         </div>
       </div>
 
