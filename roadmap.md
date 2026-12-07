@@ -4,4 +4,4 @@
 - [x] Prevent skipped intro video downloads without changing first-visit or replay playback.
 - [x] Check all requested pages, panels, document links, and return/contact navigation.
 - [x] Run lint, 79 tests, standalone typecheck, and verify automatic build.
-- [ ] Commit necessary changes, publish, and verify them on the live custom domain.
+- [x] Commit necessary changes, publish, and verify them on the live custom domain (no skipped video request; replay/Escape and all eight return-to-contact paths pass).
