@@ -12,10 +12,10 @@ import { BayTransition, type TransitionKind } from "@/components/nexus/BayTransi
 import { BAYS, type BayId } from "@/data/content";
 import { pickTransition } from "@/data/transitions";
 import { prefersReducedMotion } from "@/lib/audio";
-import bay04Hero from "@/assets/bay-04-operations-center-hero.jpg.asset.json";
-import bay01Hero from "@/assets/bay-01-mission-brief-hero.jpg.asset.json";
-import bay02Hero from "@/assets/bay-02-technical-brief-hero.jpg.asset.json";
-import bay03Hero from "@/assets/bay-03-capability-brief-hero.jpg.asset.json";
+import bay04Hero from "@/assets/bay-04-operations-center-hero-v4.jpg.asset.json";
+import bay01Hero from "@/assets/bay-01-mission-brief-hero-v2.jpg.asset.json";
+import bay02Hero from "@/assets/bay-02-technical-brief-hero-v2.jpg.asset.json";
+import bay03Hero from "@/assets/bay-03-capability-brief-hero-v2.jpg.asset.json";
 
 const HERO_IMAGES: Record<BayId, string> = {
   mission: bay01Hero.url,
@@ -48,7 +48,7 @@ const BAY_WINDOW_RECT: Record<BayId, { top: number; right: number; bottom: numbe
 /** Screen-reader description of each bay's hero scene. Bays without an
  *  entry here keep the generic "workstation with monitors" description. */
 const BAY_HERO_ALT: Partial<Record<BayId, string>> = {
-  mission: "Bay 01 Mission Brief founder office with the Gateway Arch seen from the southwest and a river bridge",
+  mission: "Bay 01 Mission Brief founder office with a desk before a glass wall overlooking a ballpark, the St. Louis skyline and the Gateway Arch, under signage reading BAY 01 MISSION BRIEF / FOUNDER OFFICE",
   technical: "Bay 02 Technical Brief technical lab with the Gateway Arch over parkland and the river",
   capability: "Bay 03 Capability Brief briefing room overlooking a river bend with a distant racetrack on the far shore",
   operations:
