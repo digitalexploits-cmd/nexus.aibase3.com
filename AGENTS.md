@@ -16,3 +16,4 @@
 - Keep the full-resolution rotunda image eager/high-priority; defer app dependencies only with initialization ordered after their load, preserving media quality.
 - Decide intro eligibility before rendering its video; returning and reduced-motion visits must not download a skipped flyby.
 - Render forced-phase weather previews (clear-day/clear-night) without waiting for live weather, and scope the stronger night grading to the `living-preview-night` class; live visitors keep the original overlay.
+- Preload the rotunda hero in index.html using its exact .asset.json URL (one preload only); throttle idle drift to ~10 Hz and coalesce drag moves per frame to keep INP low without visual change.

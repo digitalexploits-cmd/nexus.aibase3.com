@@ -112,14 +112,19 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
     if (dragging || snapping) return;
     let raf = 0;
     const start = performance.now();
+    let last = -Infinity;
     const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      // Re-render ~10x/s; the 140ms CSS transition interpolates between steps, so motion stays smooth
+      // while the main thread stays free for input (INP).
+      if (now - last < 100) return;
+      last = now;
       const t = (now - start) / 1000;
       // Extremely gentle elliptical drift (~0.4% of travel)
       setIdleOffset({
         x: Math.sin(t * 0.11) * 0.0035,
         y: Math.cos(t * 0.085) * 0.0022,
       });
-      raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -213,18 +218,26 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
     setSnapping(false);
     dismissHint();
   }, [dismissHint]);
+  // Coalesce pointer moves to one state update per animation frame (INP).
+  const moveRafRef = useRef(0);
+  const lastPointRef = useRef<{ x: number; y: number } | null>(null);
   const onPointerMove = useCallback((e: React.PointerEvent) => {
     if (!dragStartRef.current) return;
-    if (travelX > 0) {
-      const dx = e.clientX - dragStartRef.current.x;
-      setHeading(clamp(dragStartRef.current.heading + -(dx / travelX)));
-    }
-    if (travelY > 0) {
-      const dy = e.clientY - dragStartRef.current.y;
-      setHeadingV(clamp(dragStartRef.current.headingV + -(dy / travelY)));
-    }
+    lastPointRef.current = { x: e.clientX, y: e.clientY };
+    if (moveRafRef.current) return;
+    moveRafRef.current = requestAnimationFrame(() => {
+      moveRafRef.current = 0;
+      const start = dragStartRef.current;
+      const point = lastPointRef.current;
+      if (!start || !point) return;
+      if (travelX > 0) setHeading(clamp(start.heading + -((point.x - start.x) / travelX)));
+      if (travelY > 0) setHeadingV(clamp(start.headingV + -((point.y - start.y) / travelY)));
+    });
   }, [travelX, travelY]);
+  useEffect(() => () => cancelAnimationFrame(moveRafRef.current), []);
   const endDrag = useCallback(() => {
+    cancelAnimationFrame(moveRafRef.current);
+    moveRafRef.current = 0;
     dragStartRef.current = null;
     setDragging(false);
   }, []);
