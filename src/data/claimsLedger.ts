@@ -35,7 +35,6 @@ const manifestConditions = [
   "Final review, qualified so it must not be described as current-domain proof.",
   "Final review confirming channel, decimation, and processing details.",
   "Bounded use confirmed; field-deployment evidence would be needed before implying field deployment proof.",
-  "Title, company, permission, and an approved letter.",
 ];
 const manifestRows = manifest.split("\n").filter((line) => line.startsWith("| ") && !line.startsWith("| Evidence item"));
 

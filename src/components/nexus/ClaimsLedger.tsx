@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CLAIMS_LEDGER, CLAIM_SOURCES, CLAIM_STATUSES, filterClaims, type ClaimSource } from "@/data/claimsLedger";
 import type { EvidenceStatus } from "@/data/content";
 import { REPORTED_VALIDATION } from "@/data/validation";
+import { NSF_PITCH_STATUS } from "@/data/nsf";
 
 export function ClaimsLedger({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [status, setStatus] = useState<EvidenceStatus | "All">("All");
@@ -25,7 +26,7 @@ export function ClaimsLedger({ open, onOpenChange }: { open: boolean; onOpenChan
           <p className="mono text-xs text-primary">EVIDENCE ROOM / CLAIM REGISTER</p>
           <DialogTitle className="text-2xl md:text-3xl">Claims Ledger</DialogTitle>
           <DialogDescription className="text-muted-foreground leading-relaxed text-xs sm:text-sm">
-            Figures labelled reported/experimental stay labelled that way. NSF is a submitted proposal only; no funding or award claimed. NASA IMS is accelerometer-domain only, never current-domain proof.
+            Figures labelled reported/experimental stay labelled that way. {NSF_PITCH_STATUS} NASA IMS is accelerometer-domain only, never current-domain proof.
           </DialogDescription>
           <p className="mono text-xs text-primary pt-2 leading-relaxed">
             BAY 02 · REPORTED PROGRESS: Overall {REPORTED_VALIDATION.overall}% · Active {REPORTED_VALIDATION.active}/{REPORTED_VALIDATION.total} · Active Avg {REPORTED_VALIDATION.activeAverage}%

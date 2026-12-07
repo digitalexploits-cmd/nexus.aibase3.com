@@ -1,6 +1,7 @@
 # Requested work
-- [x] Build exactly 18 Claims Ledger rows with source/status/search filters and two entry points.
-- [x] Remove patch badges and update résumé labels without changing Drive links.
-- [x] Improve readability of the two Bay 02 figures.
-- [x] Repair and verify panorama arrow/drag movement on desktop and mobile.
-- [x] Run targeted tests, check preview build, and report results.
+- [x] Correct every NSF pitch/deadline reference to the June 2026 submission and declined outcome.
+- [x] Update NSF Claims Ledger framing and remove the prohibited named-reference claim everywhere.
+- [x] Set Open Graph and Twitter link-preview tags using the existing rotunda hero.
+- [x] Add the Claims Ledger promotion directly below the homepage hero without moving other sections.
+- [x] Create the verified-facts-only `/hire` page with no navigation item or prohibited label.
+- [x] Run targeted tests, verify the build and routes, and commit without publishing.

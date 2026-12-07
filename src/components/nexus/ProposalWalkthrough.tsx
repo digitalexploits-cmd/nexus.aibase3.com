@@ -16,9 +16,10 @@ export interface ProposalStat {
 interface Props {
   stats: ProposalStat[];
   sections: ProposalSection[];
+  recordNote?: string;
 }
 
-export const ProposalWalkthrough = ({ stats, sections }: Props) => {
+export const ProposalWalkthrough = ({ stats, sections, recordNote }: Props) => {
   const [open, setOpen] = useState<string | null>(sections[0]?.id ?? null);
 
   return (
@@ -31,6 +32,13 @@ export const ProposalWalkthrough = ({ stats, sections }: Props) => {
           "0 30px 80px -30px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08), 0 0 56px #c9a24a22",
       }}
     >
+      {recordNote && (
+        <div role="note" className="mb-5 rounded-sm border border-primary/40 bg-background/70 p-4">
+          <p className="mono text-[0.6rem] tracking-[0.24em] uppercase text-primary mb-2">OUTCOME / PROCESS RECORD</p>
+          <p className="text-sm text-[#c8d4e2] leading-relaxed max-w-4xl">{recordNote}</p>
+        </div>
+      )}
+
       {/* stat strip */}
       <div className="flex flex-wrap gap-2 mb-5">
         {stats.map((s) => (

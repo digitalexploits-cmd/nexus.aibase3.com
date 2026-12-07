@@ -8,6 +8,7 @@ import { PatchDiagram, type PatchRule } from "./PatchDiagram";
 import { HeroImage, HoverVideo, InstrumentFrame } from "./MediaPanel";
 import { TechnicalCanonHeader } from "./TechnicalCanonHeader";
 import type { BayId } from "@/data/content";
+import { NSF_PROPOSAL_SECTIONS, NSF_PROPOSAL_STATS, NSF_WALKTHROUGH_NOTE } from "@/data/nsf";
 
 const MEDIA = {
   spectral:      "/nexus-media/spectral_structure_from_noise.png",
@@ -127,12 +128,6 @@ const EVIDENCE_SLIDES: Slide[] = [
     heading: "Synthetic VFD Artifact Tests",
     body: "Internal controlled stress test. Do not imply field deployment proof — bounded internal/proposal-safe use only.",
     stat: { label: "Public-safe status", value: "Internal / proposal-safe if bounded" },
-  },
-  {
-    eyebrow: "EVIDENCE 04",
-    heading: "Steve White Pilot / Reference",
-    body: "Direct industrial stakeholder contact. Requires title, company, permission, and an approved letter before use.",
-    stat: { label: "Public-safe status", value: "Proposal-safe after approval" },
   },
 ];
 
@@ -405,85 +400,8 @@ const MissionCanon = () => (
 // ============================================================
 // CAPABILITY BAY — NSF SBIR Proposal walkthrough
 // ============================================================
-const PROPOSAL_STATS: ProposalStat[] = [
-  { label: "Solicitation", value: "NSF 26-510" },
-  { label: "Proposal #", value: "00113162" },
-  { label: "Ask", value: "$305,000" },
-  { label: "Period", value: "12 months" },
-  { label: "Deadline", value: "Jul 27, 2026" },
-];
-
-const PROPOSAL_SECTIONS: ProposalSection[] = [
-  {
-    id: "objective",
-    part: "PART I · SPECIFIC AIMS",
-    title: "Objective",
-    patched: true,
-    summary:
-      "Evaluates the technical feasibility of SINE~WaiV as a candidate software-defined diagnostic architecture for current-domain spectral-state estimation. Tests whether motor stator current can support fault-relevant degradation observability under controlled validation conditions, addressing the cost and scalability barriers of vibration-sensor networks.",
-  },
-  {
-    id: "premise",
-    part: "PART I · SPECIFIC AIMS",
-    title: "Disruptive Premise",
-    patched: true,
-    summary:
-      "Existing electrical measurement infrastructure may support a software-defined diagnostic architecture that reduces dependence on added asset-mounted sensing hardware for selected motor-health monitoring tasks.",
-  },
-  {
-    id: "aim1",
-    part: "PART I · SPECIFIC AIMS",
-    title: "Aim 1 — Spectral Separation vs. Fixed-Window Baseline",
-    patched: true,
-    summary:
-      "Evaluate the mixed-radix spectral-estimation framework on Paderborn University KAt current-channel data against a fixed-window spectral baseline. Measures statistically documented improvement in fault-relevant spectral separation (SNR, distributional metrics), with uncertainty and limitations reported.",
-  },
-  {
-    id: "aim2",
-    part: "PART I · SPECIFIC AIMS",
-    title: "Aim 2 — Robustness Under VFD Artifacts",
-    patched: true,
-    summary:
-      "Evaluate robustness under controlled, synthetic VFD artifact injection based on documented industrial PWM switching-frequency ranges. Measures whether fault-relevant feature stability is preserved under non-sinusoidal switching noise.",
-  },
-  {
-    id: "aim3",
-    part: "PART I · SPECIFIC AIMS",
-    title: "Aim 3 — Edge Computational Feasibility",
-    patched: true,
-    summary:
-      "Quantify computational feasibility by benchmarking execution latency, memory overhead, and estimated power feasibility on ARM Cortex-M7 class microprocessors against a ≤40 mW target.",
-  },
-  {
-    id: "innovation",
-    part: "PART II",
-    title: "Innovation & Significance",
-    patched: true,
-    summary:
-      "Stator current is evaluated as an electromagnetically coupled observation channel for selected fault-relevant mechanical state variables. The proposal tests whether a mixed-radix spectral-estimation approach improves separation of weak current-domain fault features from VFD-related electrical artifacts.",
-  },
-  {
-    id: "commercialization",
-    part: "PART II-B",
-    title: "Commercialization Plan",
-    summary:
-      "Two-mode deployment: Mode A is a pure software layer for facilities with existing current-data capture, delivered as SaaS via Nexus. Mode II covers Phase II Spectral Guardian Dot autonomous sensing nodes for facilities lacking data infrastructure — notably hazardous / ATEX-rated environments. Three-phase path: Phase I algorithm validation, Phase II field validation and beta deployment, Phase III fleet-scale licensing.",
-  },
-  {
-    id: "methodology",
-    part: "PART III",
-    title: "Technical Methodology",
-    summary:
-      "Three sequential Specific Aims, each gating entry to the next, anchored to native electrical-domain data. Central hypothesis: a 1,728-point mixed-radix (2^6 × 3^3) sub-window spectral estimator, adaptively steered, achieves better fault-sideband isolation than conventional global FFT at edge-compatible computational cost.",
-  },
-  {
-    id: "stats",
-    part: "PART IV",
-    title: "Statistical Grounding",
-    summary:
-      "Dual-stage statistical verification: an RLS-filter-based dynamic confidence interval on each state estimate, plus a distributional benchmark (Kolmogorov–Smirnov test, KL divergence) comparing SINE~WaiV output against the FFT baseline. Characterizes a defensible performance envelope rather than a single-figure claim.",
-  },
-];
+const PROPOSAL_STATS: ProposalStat[] = NSF_PROPOSAL_STATS;
+const PROPOSAL_SECTIONS: ProposalSection[] = NSF_PROPOSAL_SECTIONS;
 
 // ============================================================
 // TECHNICAL BAY — Living Technical Canon reference terms
@@ -553,8 +471,8 @@ const CANON_TERMS: CanonTerm[] = [
 
 const CapabilityCanon = () => (
   <section className="container py-10">
-    <SectionEyebrow>01 / PROPOSAL WALKTHROUGH — INTERACTIVE</SectionEyebrow>
-    <ProposalWalkthrough stats={PROPOSAL_STATS} sections={PROPOSAL_SECTIONS} />
+    <SectionEyebrow>01 / PROPOSAL WALKTHROUGH — PROCESS RECORD</SectionEyebrow>
+    <ProposalWalkthrough stats={PROPOSAL_STATS} sections={PROPOSAL_SECTIONS} recordNote={NSF_WALKTHROUGH_NOTE} />
   </section>
 );
 

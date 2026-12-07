@@ -3,6 +3,7 @@ import { Rotunda } from "@/components/nexus/Rotunda";
 import { BayShell } from "@/components/nexus/BayShell";
 import { EvidenceVault } from "@/components/nexus/EvidenceVault";
 import { ClaimsLedger } from "@/components/nexus/ClaimsLedger";
+import { ClaimsLedgerPromotion } from "@/components/nexus/ClaimsLedgerPromotion";
 import { Contact } from "@/components/nexus/Contact";
 import { BottomBar, TopBar } from "@/components/nexus/Chrome";
 import { IntroOverlay } from "@/components/nexus/IntroOverlay";
@@ -227,7 +228,12 @@ const Index = () => {
         onOpenVault={openVault}
       />
       <main>
-        {view === "home" && <Rotunda onSelect={goBay} onOpenVault={openVault} onOpenClaimsLedger={openClaimsLedger} />}
+        {view === "home" && (
+          <>
+            <Rotunda onSelect={goBay} onOpenVault={openVault} onOpenClaimsLedger={openClaimsLedger} />
+            <ClaimsLedgerPromotion onOpenClaimsLedger={openClaimsLedger} />
+          </>
+        )}
         {view !== "home" && (
           <div key={view} className="anim-bay-enter">
             <BayShell
