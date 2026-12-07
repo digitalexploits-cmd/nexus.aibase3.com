@@ -151,10 +151,23 @@
   .environment-content-space { padding-bottom: 220px; }
   .environment-dock {
     position: fixed; right: 16px; bottom: 16px; z-index: 30;
-    width: 340px; max-width: calc(100vw - 24px); padding: 12px;
+    max-width: calc(100vw - 32px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .environment-weather, .environment-audio-panel, .environment-audio-compact {
     background: hsl(var(--popover)); color: hsl(var(--foreground));
     border: 1px solid hsl(var(--border)); border-radius: 4px;
     box-shadow: var(--shadow-panel);
+  }
+  .environment-weather { width: 280px; max-width: 100%; padding: 8px 12px; }
+  .environment-audio-compact { display: flex; align-items: center; }
+  .environment-audio-panel { width: 340px; max-width: 100%; padding: 12px; max-height: calc(100dvh - 180px); overflow-y: auto; }
+  .ambient-track-list { max-height: 144px; overflow-y: auto; }
+  .ambient-track-list [aria-pressed="true"] { background: hsl(var(--primary) / .12); color: hsl(var(--primary)); }
+  @media (max-width: 640px) {
+    .environment-dock { bottom: 76px; }
+    .environment-dock:has(.environment-audio-panel) { bottom: 16px; }
+    .environment-dock:has(.environment-audio-panel) .environment-weather { position: fixed; top: 76px; right: 16px; max-width: calc(100vw - 32px); }
+    .environment-audio-panel { max-height: min(274px, calc(100dvh - 180px)); }
   }
   .ambient-volume { accent-color: hsl(var(--primary)); height: 24px; }
   .living-environment { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
@@ -177,7 +190,7 @@
   .living-preview-night .living-window { background: hsl(var(--environment-night) / .55); }
   .living-rotunda.living-preview-night .living-lights { background: radial-gradient(ellipse at 14% 52%, hsl(var(--primary) / .55), transparent 24%), radial-gradient(ellipse at 86% 52%, hsl(var(--primary) / .55), transparent 24%), radial-gradient(ellipse at 50% 82%, hsl(var(--primary) / .38), transparent 38%), radial-gradient(ellipse at 50% 60%, hsl(var(--primary) / .16), transparent 55%); }
   @media (max-width: 640px) {
-    .environment-dock { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+    .environment-dock { right: 12px; bottom: max(76px, env(safe-area-inset-bottom)); }
     .environment-content-space { padding-bottom: calc(230px + env(safe-area-inset-bottom)); }
   }
 

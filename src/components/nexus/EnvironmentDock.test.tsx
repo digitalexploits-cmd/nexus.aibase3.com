@@ -12,6 +12,9 @@ describe('manual ambient audio', () => {
     vi.stubGlobal('Audio', AudioMock);
     render(<EnvironmentDock />);
     expect(AudioMock).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText('Play ambient audio')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Open audio player'));
+    expect(AudioMock).not.toHaveBeenCalled();
     fireEvent.click(screen.getByLabelText('Next ambient track'));
     expect(AudioMock).not.toHaveBeenCalled();
     fireEvent.click(screen.getByLabelText('Play ambient audio'));
@@ -22,6 +25,32 @@ describe('manual ambient audio', () => {
     expect(player.pause).toHaveBeenCalled();
     fireEvent.click(screen.getByLabelText('Next ambient track'));
     expect(player.play).toHaveBeenCalledOnce();
+  });
+  it('keeps playback running when collapsed and can pause without reopening', async () => {
+    const player = { src: '', preload: '', loop: false, volume: 0, play: vi.fn().mockResolvedValue(undefined), pause: vi.fn() };
+    vi.stubGlobal('Audio', vi.fn(function () { return player; }));
+    render(<EnvironmentDock />);
+    fireEvent.click(screen.getByLabelText('Open audio player'));
+    fireEvent.click(screen.getByLabelText('Play ambient audio'));
+    await waitFor(() => expect(screen.getByLabelText('Pause ambient audio')).toBeInTheDocument());
+    fireEvent.click(screen.getByLabelText('Close audio player'));
+    expect(player.pause).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText('Pause ambient audio'));
+    expect(player.pause).toHaveBeenCalledOnce();
+    expect(screen.queryByLabelText('Pause ambient audio')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Open audio player')).toBeInTheDocument();
+  });
+  it('selects any of the eight tracks without loading audio while paused', () => {
+    const AudioMock = vi.fn();
+    vi.stubGlobal('Audio', AudioMock);
+    render(<EnvironmentDock />);
+    fireEvent.click(screen.getByLabelText('Open audio player'));
+    for (const track of AMBIENT_TRACKS) {
+      const choice = screen.getByRole('button', { name: track.name });
+      fireEvent.click(choice);
+      expect(choice).toHaveAttribute('aria-pressed', 'true');
+    }
+    expect(AudioMock).not.toHaveBeenCalled();
   });
   it('requires license and source metadata for every admitted track', () => {
     for (const track of AMBIENT_TRACKS) {
