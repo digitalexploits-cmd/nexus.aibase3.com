@@ -49,3 +49,6 @@ export function forcedWeatherPreview(search: string) {
 export const isNightPreview = (search: string) => parseWeatherPreview(search)?.phase === 'night';
 
 export const livingParticleLimit = (width: number) => width <= 640 ? 28 : 70;
+
+/** Night + clear sky gets the full night grading, whether live or forced via ?weather=clear-night. */
+export const usesNightGrading = (state: { phase: LivingPhase; effect: LivingEffect } | null) => state?.phase === 'night' && state.effect === 'clear';

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStLouisWeather } from '@/services/stLouisWeather';
-import { applyWeatherPreview, forcedWeatherPreview, isNightPreview, livingParticleLimit, livingState } from '@/lib/livingEnvironment';
+import { applyWeatherPreview, forcedWeatherPreview, livingParticleLimit, usesNightGrading, livingState } from '@/lib/livingEnvironment';
 
 type Scene = 'rotunda' | 'office' | 'stadium';
 export function LivingEnvironment({ scene }: { scene: Scene }) {
@@ -9,7 +9,6 @@ export function LivingEnvironment({ scene }: { scene: Scene }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [search] = useState(() => window.location.search);
   const forced = forcedWeatherPreview(search);
-  const nightPreview = isNightPreview(search);
   const state = forced ?? (weather ? applyWeatherPreview(livingState(weather, clock), search) : null);
   useEffect(() => {
     const timer = setInterval(() => { if (!document.hidden) setClock(new Date()); }, 10000);
@@ -104,7 +103,7 @@ export function LivingEnvironment({ scene }: { scene: Scene }) {
   }, [phase, effect, weather, scene]);
 
   if (!state) return null;
-  return <div aria-hidden="true" className={`living-environment living-${scene} living-${state.phase} living-${state.effect}${nightPreview ? ' living-preview-night' : ''}`} data-living-scene={scene} data-phase={state.phase} data-weather={state.effect} data-lights={state.lightsOn ? 'on' : 'off'}>
+  return <div aria-hidden="true" className={`living-environment living-${scene} living-${state.phase} living-${state.effect}${usesNightGrading(state) ? ' living-preview-night' : ''}`} data-living-scene={scene} data-phase={state.phase} data-weather={state.effect} data-lights={state.lightsOn ? 'on' : 'off'}>
     <div className="living-grade" />
     <div className="living-window"><canvas ref={canvas} /></div>
     {state.lightsOn && <div className="living-lights" />}

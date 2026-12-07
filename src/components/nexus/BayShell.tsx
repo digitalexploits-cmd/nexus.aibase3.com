@@ -1,3 +1,4 @@
+import { itemCountLabel } from "@/lib/plural";
 /**
  * BAY SHELL — shared shell used by all four bays.
  * ------------------------------------------------
@@ -285,7 +286,7 @@ export const BayShell = ({
                     : undefined,
                 }}
                 aria-pressed={active}
-                aria-label={`${c.label}${c.action ? " — action" : count ? ` — ${count} items` : ""}`}
+                aria-label={`${c.label}${c.action ? " — action" : count ? ` — ${itemCountLabel(count)}` : ""}`}
               >
                 <div className="flex items-center gap-2 mb-2" style={{ color: active ? accent : "#7dd3ff" }}>
                   <CategoryIcon name={c.icon} />

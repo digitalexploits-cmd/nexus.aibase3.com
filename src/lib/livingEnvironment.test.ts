@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyWeatherPreview, forcedWeatherPreview, isNightPreview, livingParticleLimit, livingState, parseWeatherPreview } from './livingEnvironment';
+import { applyWeatherPreview, forcedWeatherPreview, isNightPreview, livingParticleLimit, livingState, parseWeatherPreview, usesNightGrading } from './livingEnvironment';
 import { parseStLouisWeather } from '@/services/stLouisWeather';
 
 const weather = parseStLouisWeather({ current: { temperature_2m: 44.6, weather_code: 3, wind_speed_10m: 13.7, time: '2026-12-06T21:30' }, daily: { sunrise: ['2026-12-06T07:04'], sunset: ['2026-12-06T16:39'] } });
@@ -66,5 +66,11 @@ describe('weather-driven living scenes', () => {
     expect(isNightPreview('?weather=clear-day')).toBe(false);
     expect(isNightPreview('?weather=storm')).toBe(false);
     expect(isNightPreview('')).toBe(false);
+  });
+  it('applies night grading automatically to live clear nights, not days or other weather', () => {
+    expect(usesNightGrading({ phase: 'night', effect: 'clear' })).toBe(true);
+    expect(usesNightGrading({ phase: 'midday', effect: 'clear' })).toBe(false);
+    expect(usesNightGrading({ phase: 'night', effect: 'rain' })).toBe(false);
+    expect(usesNightGrading(null)).toBe(false);
   });
 });
