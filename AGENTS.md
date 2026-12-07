@@ -14,3 +14,4 @@
 - Scope Claims Ledger print isolation to its dedicated print class; remove portal positioning and scrolling so every visible entry can paginate without printing the surrounding experience.
 
 - Keep the full-resolution rotunda image eager/high-priority; defer app dependencies only with initialization ordered after their load, preserving media quality.
+- Render forced-phase weather previews (clear-day/clear-night) without waiting for live weather, and scope the stronger night grading to the `living-preview-night` class; live visitors keep the original overlay.

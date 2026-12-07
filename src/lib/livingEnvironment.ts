@@ -39,4 +39,13 @@ export function applyWeatherPreview(state: ReturnType<typeof livingState>, searc
   return { phase, effect: preview.effect, lightsOn: phase === 'night' || phase === 'dusk' };
 }
 
+/** Forced-phase previews (clear-day / clear-night) render without waiting for live weather data. */
+export function forcedWeatherPreview(search: string) {
+  const preview = parseWeatherPreview(search);
+  if (!preview?.phase) return null;
+  return { phase: preview.phase as LivingPhase, effect: preview.effect, lightsOn: preview.phase === 'night' };
+}
+
+export const isNightPreview = (search: string) => parseWeatherPreview(search)?.phase === 'night';
+
 export const livingParticleLimit = (width: number) => width <= 640 ? 28 : 70;

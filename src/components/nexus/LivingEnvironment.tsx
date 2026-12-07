@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStLouisWeather } from '@/services/stLouisWeather';
-import { applyWeatherPreview, livingParticleLimit, livingState } from '@/lib/livingEnvironment';
+import { applyWeatherPreview, forcedWeatherPreview, isNightPreview, livingParticleLimit, livingState } from '@/lib/livingEnvironment';
 
 type Scene = 'rotunda' | 'office' | 'stadium';
 export function LivingEnvironment({ scene }: { scene: Scene }) {
   const weather = useStLouisWeather();
   const [clock, setClock] = useState(() => new Date());
   const canvas = useRef<HTMLCanvasElement>(null);
-  const state = weather ? applyWeatherPreview(livingState(weather, clock), window.location.search) : null;
+  const [search] = useState(() => window.location.search);
+  const forced = forcedWeatherPreview(search);
+  const nightPreview = isNightPreview(search);
+  const state = forced ?? (weather ? applyWeatherPreview(livingState(weather, clock), search) : null);
   useEffect(() => {
     const timer = setInterval(() => { if (!document.hidden) setClock(new Date()); }, 10000);
     return () => clearInterval(timer);
@@ -15,7 +18,7 @@ export function LivingEnvironment({ scene }: { scene: Scene }) {
   const phase = state?.phase, effect = state?.effect;
   useEffect(() => {
     const el = canvas.current;
-    if (!el || !phase || !effect || !weather) return;
+    if (!el || !phase || !effect) return;
     const ctx = el.getContext('2d');
     if (!ctx) return;
     let width = 0, height = 0, frame = 0, time = 0, last = 0, visible = true;
@@ -101,7 +104,7 @@ export function LivingEnvironment({ scene }: { scene: Scene }) {
   }, [phase, effect, weather, scene]);
 
   if (!state) return null;
-  return <div aria-hidden="true" className={`living-environment living-${scene} living-${state.phase} living-${state.effect}`} data-living-scene={scene} data-phase={state.phase} data-weather={state.effect} data-lights={state.lightsOn ? 'on' : 'off'}>
+  return <div aria-hidden="true" className={`living-environment living-${scene} living-${state.phase} living-${state.effect}${nightPreview ? ' living-preview-night' : ''}`} data-living-scene={scene} data-phase={state.phase} data-weather={state.effect} data-lights={state.lightsOn ? 'on' : 'off'}>
     <div className="living-grade" />
     <div className="living-window"><canvas ref={canvas} /></div>
     {state.lightsOn && <div className="living-lights" />}
