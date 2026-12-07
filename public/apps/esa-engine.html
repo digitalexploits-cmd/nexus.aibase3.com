@@ -155,7 +155,12 @@ canvas{display:block;width:100%}
 .tabs{overflow-x:auto;flex-shrink:0}.tab{white-space:nowrap}
 @media(max-width:768px){.guide-entry{padding:14px 16px}.guide-entry .btn{width:100%}.esa-guide{scroll-margin-top:120px}.health-panel{grid-template-columns:1fr}.health-meta{min-width:0}.h-stat{gap:12px;align-items:flex-start}.h-label,.h-val{min-width:0;overflow-wrap:anywhere}.h-val{text-align:right}.ch{flex-wrap:wrap;gap:8px}.report-block{padding:16px}.report-hdr{flex-wrap:wrap;gap:10px}}
 .guide-entry-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
-.btn-demo-report{background:var(--amber);color:var(--navy);border:1px solid var(--amber);font-size:14px;padding-inline:24px;text-transform:none}
+.btn-demo-report{background:var(--amber);color:var(--navy);border:1px solid var(--amber);font-size:14px;padding-inline:24px;text-transform:none;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.btn-demo-report .demo-report-target{width:20px;height:20px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.btn-demo-report::before{content:'';position:absolute;inset:-4px;border:1px solid var(--amber);border-radius:5px;opacity:.25;pointer-events:none;animation:demo-reticle-settle 3.6s ease-in-out infinite}
+.btn-demo-report::after{content:'';position:absolute;inset:-7px;pointer-events:none;opacity:.55;background:linear-gradient(var(--amber),var(--amber)) left top/8px 1px no-repeat,linear-gradient(var(--amber),var(--amber)) left top/1px 8px no-repeat,linear-gradient(var(--amber),var(--amber)) right top/8px 1px no-repeat,linear-gradient(var(--amber),var(--amber)) right top/1px 8px no-repeat,linear-gradient(var(--amber),var(--amber)) left bottom/8px 1px no-repeat,linear-gradient(var(--amber),var(--amber)) left bottom/1px 8px no-repeat,linear-gradient(var(--amber),var(--amber)) right bottom/8px 1px no-repeat,linear-gradient(var(--amber),var(--amber)) right bottom/1px 8px no-repeat}
+@keyframes demo-reticle-settle{0%,100%{opacity:.2}50%{opacity:.38}}
+@media(prefers-reduced-motion:reduce){.btn-demo-report::before{animation:none}}
 .btn-demo-report:hover{background:var(--amber);box-shadow:0 0 20px rgba(255,176,32,.3)}
 .btn-demo-report:disabled{opacity:.65;cursor:wait}
 .work-order-sample{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.08em;margin-bottom:8px}
@@ -215,7 +220,7 @@ canvas{display:block;width:100%}
   <div><div class="card-title">60-second guided demo · Synthetic sample</div><p>Raw current → spectrum → finding. Sample data and generated recommendations are illustrative, not customer records.</p></div>
   <div class="guide-entry-actions">
     <button type="button" class="btn btn-primary" id="guide-start">Start guided demo</button>
-    <button type="button" class="btn btn-demo-report" id="demo-work-order" onclick="runDemoWorkOrder()">Run the demo — see the report</button>
+    <button type="button" class="btn btn-demo-report" id="demo-work-order" onclick="runDemoWorkOrder()"><svg class="demo-report-target" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/><circle cx="12" cy="12" r="1"/></svg><span class="demo-report-label">Run the demo — see the report</span></button>
   </div>
 </section>
 
@@ -718,7 +723,7 @@ async function runDemoWorkOrder(){
   demoWorkOrderLoading=true;
   const button=document.getElementById('demo-work-order');
   button.disabled=true;
-  button.textContent='Building work order…';
+  button.querySelector('.demo-report-label').textContent='Building work order…';
   try{
     if(openingAnalysis)await openingAnalysis;
     S.signal=null;
@@ -748,7 +753,7 @@ async function runDemoWorkOrder(){
   }finally{
     demoWorkOrderLoading=false;
     button.disabled=false;
-    button.textContent='Run the demo — see the report';
+    button.querySelector('.demo-report-label').textContent='Run the demo — see the report';
   }
 }
 function printWorkOrder(){window.print();}
