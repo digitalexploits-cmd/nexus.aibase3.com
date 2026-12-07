@@ -99,6 +99,7 @@ export const EvidenceVault = ({ open, onOpenChange, onReturnToRotunda, onOpenCla
               <DialogTitle className="text-2xl md:text-3xl font-semibold tracking-tight text-[#eef6ff] mt-2">
                 Evidence Cards Gallery
               </DialogTitle>
+              <p className="mono text-xs text-muted-foreground mt-2">Last verified: December 6, 2026</p>
               <DialogDescription className="text-[#8fa3b8] mt-1 text-sm max-w-2xl">
                 Every card carries a{" "}
                 <span className="text-[#c8d4e2]">claim boundary</span>,{" "}

@@ -214,8 +214,15 @@ const Index = () => {
     } catch {
       // Ignore storage restrictions.
     }
-    commitView("home");
+    const entryHash = window.location.hash;
+    if (entryHash === "#mission") commitView("mission");
+    else if (entryHash !== "#contact") commitView("home");
     setIntroDone(true);
+    if (entryHash === "#contact") {
+      window.requestAnimationFrame(() => {
+        document.getElementById("contact")?.scrollIntoView({ behavior: "auto", block: "start" });
+      });
+    }
   }, [commitView]);
 
   return (

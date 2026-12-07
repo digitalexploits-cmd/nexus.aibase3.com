@@ -25,6 +25,7 @@ export function ClaimsLedger({ open, onOpenChange }: { open: boolean; onOpenChan
         <DialogHeader className="p-5 md:p-7 border-b border-border text-left shrink-0">
           <p className="mono text-xs text-primary">EVIDENCE ROOM / CLAIM REGISTER</p>
           <DialogTitle className="text-2xl md:text-3xl">Claims Ledger</DialogTitle>
+          <p className="mono text-xs text-muted-foreground">Last verified: December 6, 2026</p>
           <DialogDescription className="text-muted-foreground leading-relaxed text-xs sm:text-sm">
             Figures labelled reported/experimental stay labelled that way. {NSF_PITCH_STATUS} NASA IMS is accelerometer-domain only, never current-domain proof.
           </DialogDescription>

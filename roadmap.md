@@ -1,6 +1,5 @@
-# Run 1 — priorities E and F plus corrections
-- [x] Search all Contact text and verify the exact analytics notice in preview; no stale occurrence remains.
-- [x] Try one Pixabay source; candidate MP3 requests returned 403, so keep the four verified music tracks unchanged.
-- [x] Add shared weather/time-driven living overlays to existing rotunda, founder office in Mission, and stadium intro imagery.
-- [x] Reframe rotunda via its CSS transform camera position only, preserving full-quality source and previous commit.
-- [x] Verify desktop/mobile live night state, effects, framing, tests, and automatic build; commit without publishing.
+# SEO pack, 404, and footer completion
+- [x] Add metadata for the ten existing public routes, exact sitemap and robots directive, verified-only schema, and Founder share cards.
+- [x] Design the 404 using existing styles and three requested destination links; preserve Mission/Contact anchors through the unchanged intro.
+- [x] Complete footer details and add both last-verified lines without altering existing copy or imagery.
+- [x] Verify metadata, navigation, desktop/mobile layouts, 55 tests, and automatic build; commit only, do not publish.

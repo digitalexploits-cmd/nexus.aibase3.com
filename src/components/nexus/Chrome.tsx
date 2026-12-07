@@ -148,6 +148,12 @@ export const BottomBar = () => (
       <div className="space-y-1">
         <div className="font-display text-xl text-primary leading-none">{BRAND.company}</div>
         <div className="tick">{BRAND.line}</div>
+        <div className="text-xs text-muted-foreground pt-2">St. Louis, MO</div>
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs pt-2">
+          <a className="text-muted-foreground hover:text-primary underline underline-offset-4" href="https://nexus.aibase3.com">nexus.aibase3.com</a>
+          <a className="text-muted-foreground hover:text-primary underline underline-offset-4" href="https://aibase3.com" target="_blank" rel="noopener noreferrer">aibase3.com</a>
+          <a className="text-muted-foreground hover:text-primary underline underline-offset-4" href="mailto:anthony@aibase3.com">anthony@aibase3.com</a>
+        </div>
       </div>
       <div className="tick">© {new Date().getFullYear()} · Nexus operating shell</div>
     </div>

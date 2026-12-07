@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Award, BriefcaseBusiness, Clock3, ExternalLink, FileText, Linkedin, Mail, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RESUME_URL } from "@/data/content";
@@ -9,12 +8,6 @@ const PAGE_TITLE = "The Founder";
 const NAME_ROLE = "Anthony McGee — AI Solutions Architect";
 
 const Founder = () => {
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = PAGE_TITLE;
-    return () => { document.title = previousTitle; };
-  }, []);
-
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="container py-10 md:py-16 lg:py-20">

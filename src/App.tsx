@@ -8,6 +8,7 @@ import Founder from "./pages/Founder.tsx";
 import ObservabilityDemo from "./pages/ObservabilityDemo.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { EnvironmentDock } from "@/components/nexus/EnvironmentDock";
+import { RouteSeo } from "@/components/RouteSeo";
 
 const queryClient = new QueryClient();
 
@@ -17,6 +18,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <RouteSeo />
         <div className="environment-content-space">
         <Routes>
           <Route path="/" element={<Index />} />
