@@ -1125,6 +1125,13 @@
   .bay-hero-branch,
   .bay-hero-lightning { animation: none !important; }
   .bay-hero-lightning { opacity: 0 !important; }
+  .bay-living-layer { display: none; }
+}
+
+/* Mobile: show the full 16:9 still (whole sign line) on the navy backdrop, centred
+   below the top nav; no zoom drift so sign edges are never cropped. */
+@media (max-width: 767px) {
+  .bay-hero-img { animation: none; top: 4rem; height: calc(100% - 4rem); }
 }
 
 /* ============================================================

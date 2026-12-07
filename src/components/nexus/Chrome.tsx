@@ -1,5 +1,4 @@
 import { BRAND, BAYS, type BayId } from "@/data/content";
-import { Link } from "react-router-dom";
 import { Target, Waves, LayoutGrid, Radar, Lock, Compass, UserRound } from "lucide-react";
 
 interface TopBarProps {
@@ -113,15 +112,17 @@ export const TopBar = ({ view, currentBay = "home", onHome, onBay, onOpenVault }
               </>
             )}
             <div className="h-8 w-px shrink-0 bg-primary/25 mx-0.5" aria-hidden />
-            <Link
-              to="/founder"
-              aria-label="The Founder"
+            <a
+              href="https://aibase3.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="The Founder (opens aibase3.com in a new tab)"
               title="The Founder"
               className="bay-hover-glow flex shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 py-1 min-w-[3.25rem] border border-border/50 text-muted-foreground hover:text-primary hover:border-primary/60 transition-colors touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
             >
               <UserRound size={16} strokeWidth={1.75} />
               <span className="mono text-[0.5rem] sm:text-[0.55rem] tracking-[0.16em] leading-none whitespace-nowrap">The Founder</span>
-            </Link>
+            </a>
           </nav>
         )}
 

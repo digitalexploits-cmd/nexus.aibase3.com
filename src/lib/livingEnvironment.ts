@@ -14,7 +14,9 @@ export function livingState(weather: StLouisWeather, date: Date) {
   return { phase, effect, lightsOn: phase === 'night' || phase === 'dusk' };
 }
 
-type WeatherPreview = { effect: LivingEffect; phase?: 'midday' | 'night' };
+export type PreviewPhase = 'midday' | 'night' | 'dawn' | 'dusk' | 'golden';
+type WeatherPreview = { effect: LivingEffect; phase?: PreviewPhase };
+const toLiving = (p: PreviewPhase): LivingPhase => p === 'golden' ? 'dusk' : p;
 
 export function parseWeatherPreview(search: string): WeatherPreview | null {
   const value = new URLSearchParams(search).get('weather')?.toLowerCase();
@@ -27,6 +29,9 @@ export function parseWeatherPreview(search: string): WeatherPreview | null {
     case 'clear':
     case 'clear-day': return { effect: 'clear', phase: 'midday' };
     case 'clear-night': return { effect: 'clear', phase: 'night' };
+    case 'dawn': return { effect: 'clear', phase: 'dawn' };
+    case 'dusk': return { effect: 'clear', phase: 'dusk' };
+    case 'golden': return { effect: 'clear', phase: 'golden' };
     default: return null;
   }
 }
@@ -35,7 +40,7 @@ export function applyWeatherPreview(state: ReturnType<typeof livingState>, searc
   if (!state) return null;
   const preview = parseWeatherPreview(search);
   if (!preview) return state;
-  const phase = preview.phase ?? state.phase;
+  const phase = preview.phase ? toLiving(preview.phase) : state.phase;
   return { phase, effect: preview.effect, lightsOn: phase === 'night' || phase === 'dusk' };
 }
 
@@ -43,7 +48,8 @@ export function applyWeatherPreview(state: ReturnType<typeof livingState>, searc
 export function forcedWeatherPreview(search: string) {
   const preview = parseWeatherPreview(search);
   if (!preview?.phase) return null;
-  return { phase: preview.phase as LivingPhase, effect: preview.effect, lightsOn: preview.phase === 'night' };
+  const phase = toLiving(preview.phase);
+  return { phase, effect: preview.effect, lightsOn: phase === 'night' };
 }
 
 export const isNightPreview = (search: string) => parseWeatherPreview(search)?.phase === 'night';

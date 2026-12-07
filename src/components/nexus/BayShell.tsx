@@ -11,7 +11,7 @@ import { itemCountLabel } from "@/lib/plural";
  * Every tile has a real action; every asset has a real target.
  */
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BAY_CONTENT, resolveAssetHref, isLocal, type Asset, type Category, type CategoryAction } from "@/data/bayCategories";
@@ -24,6 +24,7 @@ import { BayCanon } from "./BayCanon";
 import { DocumentShelf } from "./DocumentShelf";
 import { SkyWindow } from "./SkyWindow";
 import { LivingEnvironment } from "./LivingEnvironment";
+import { BayLivingLayer } from "./BayLivingLayer";
 import llcCert from "@/assets/ai-base3-llc-certificate.jpg.asset.json";
 import whiteHouseLetter from "@/assets/white-house-letter.jpg.asset.json";
 
@@ -75,6 +76,7 @@ export const BayShell = ({
   onOpenVault,
   onContact,
 }: Props) => {
+  const heroImgRef = useRef<HTMLImageElement>(null);
   const bayMeta = useMemo(() => BAYS.find((b) => b.id === bayId)!, [bayId]);
   const bayCode = `BAY ${bayMeta.index}`;
   const content = BAY_CONTENT[bayId];
@@ -146,15 +148,18 @@ export const BayShell = ({
       >
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_55%_45%,#111d2e_0%,#080c14_75%)]" />
         <img
+          ref={heroImgRef}
           src={heroImage}
           alt={heroAlt ?? `${bayMeta.title} workstation with monitors and a St. Louis window view`}
-          className={`bay-hero-img absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-out ${heroLoaded ? "opacity-100" : "opacity-0"}`}
+          className={`bay-hero-img absolute inset-0 w-full h-full object-contain md:object-cover ${bayId === "operations" || bayId === "technical" ? "md:top-16 md:h-[calc(100%-4rem)]" : ""} transition-opacity duration-700 ease-out ${heroLoaded ? "opacity-100" : "opacity-0"}`}
           draggable={false}
           loading="eager"
           decoding="async"
           onLoad={() => setHeroLoaded(true)}
           onError={() => setHeroLoaded(true)}
         />
+        {/* Living layer — real-time overlay composited over the untouched still */}
+        <BayLivingLayer bay={bayId} imgRef={heroImgRef} />
         {/* Living exterior — subtle sky-life ambient, never paints clouds through the room */}
         {bayId === 'mission' ? <LivingEnvironment scene="office" /> : <div aria-hidden className="bay-exterior-life" />}
         {/* Wind-swayed tree branches — clipped to a thin outer sliver so they never bleed into the interior */}

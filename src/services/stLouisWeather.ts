@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react';
 
 export const WEATHER_REFRESH_MS = 20 * 60 * 1000;
-export const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=38.627&longitude=-90.199&current=temperature_2m,weather_code,wind_speed_10m&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago';
+export const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=38.627&longitude=-90.199&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago';
 export interface StLouisWeather {
   temperatureF: number;
   weatherCode: number;
   condition: string;
   windMph: number;
+  /** Direction the wind comes FROM, degrees (0 = north). Optional: older responses may omit it. */
+  windDirection?: number;
   observedAt: string;
   sunrise: string;
   sunset: string;
@@ -42,7 +44,7 @@ export function parseStLouisWeather(data: unknown): StLouisWeather {
     throw new Error('Incomplete weather response');
   }
   return { temperatureF: c.temperature_2m, weatherCode: c.weather_code, condition: weatherCondition(c.weather_code),
-    windMph: c.wind_speed_10m, observedAt: c.time, sunrise, sunset, fetchedAt: Date.now() };
+    windMph: c.wind_speed_10m, windDirection: typeof c.wind_direction_10m === 'number' && Number.isFinite(c.wind_direction_10m) ? c.wind_direction_10m : undefined, observedAt: c.time, sunrise, sunset, fetchedAt: Date.now() };
 }
 
 let snapshot: StLouisWeather | null = null;
