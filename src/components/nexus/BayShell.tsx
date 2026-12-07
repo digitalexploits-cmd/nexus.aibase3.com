@@ -42,6 +42,9 @@ const resolvedLocal = (a: Asset) => {
 interface Props {
   bayId: BayId;
   heroImage: string;
+  /** Optional scene-accurate screen-reader description of the hero image.
+   *  Falls back to the generic bay workstation description when omitted. */
+  heroAlt?: string;
   /** One or two-line HUD tagline shown on the hero. */
   tagline: [string, string];
   /** Ambient status text shown top-right (e.g. "ON RECORD"). */
@@ -63,6 +66,7 @@ const DEFAULT_ACCENT = "#4db7ff";
 export const BayShell = ({
   bayId,
   heroImage,
+  heroAlt,
   tagline,
   ambient = "ON RECORD",
   accent = DEFAULT_ACCENT,
@@ -143,7 +147,7 @@ export const BayShell = ({
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_55%_45%,#111d2e_0%,#080c14_75%)]" />
         <img
           src={heroImage}
-          alt={`${bayMeta.title} workstation with monitors and a St. Louis window view`}
+          alt={heroAlt ?? `${bayMeta.title} workstation with monitors and a St. Louis window view`}
           className={`bay-hero-img absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-out ${heroLoaded ? "opacity-100" : "opacity-0"}`}
           draggable={false}
           loading="eager"

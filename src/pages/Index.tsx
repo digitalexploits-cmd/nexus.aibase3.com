@@ -12,12 +12,13 @@ import { BayTransition, type TransitionKind } from "@/components/nexus/BayTransi
 import { BAYS, type BayId } from "@/data/content";
 import { pickTransition } from "@/data/transitions";
 import { prefersReducedMotion } from "@/lib/audio";
+import bay04Hero from "@/assets/bay-04-operations-center-hero.jpg.asset.json";
 
 const HERO_IMAGES: Record<BayId, string> = {
   mission: "/founder-office.jpg",
   technical: "/media/technical-landing.jpg",
   capability: "/media/capability-landing.jpg",
-  operations: "/media/operations-landing.jpg",
+  operations: bay04Hero.url,
 };
 
 const BAY_ACCENTS: Record<BayId, string> = {
@@ -39,6 +40,13 @@ const BAY_WINDOW_RECT: Record<BayId, { top: number; right: number; bottom: numbe
   technical: { top: 8, right: 0, bottom: 45, left: 28, branchRight: true },
   capability: { top: 4, right: 0, bottom: 48, left: 30, branchLeft: true, branchRight: true },
   operations: { top: 3, right: 55, bottom: 22, left: 2, branchLeft: true },
+};
+
+/** Screen-reader description of each bay's hero scene. Bays without an
+ *  entry here keep the generic "workstation with monitors" description. */
+const BAY_HERO_ALT: Partial<Record<BayId, string>> = {
+  operations:
+    "Bay 04 Operations Center command and control room with a curved glass wall, a river view beyond it, a row of monitors on the console, and signage reading BAY 04 OPERATIONS CENTER / COMMAND & CONTROL",
 };
 
 const BAY_TAGLINE: Record<BayId, [string, string]> = {
@@ -249,6 +257,7 @@ const Index = () => {
             <BayShell
               bayId={view}
               heroImage={HERO_IMAGES[view]}
+              heroAlt={BAY_HERO_ALT[view]}
               tagline={BAY_TAGLINE[view]}
               ambient={BAY_AMBIENT[view]}
               accent={BAY_ACCENTS[view]}

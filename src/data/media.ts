@@ -94,7 +94,7 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   img("hero-mission",      "Mission Bay · N/NE Sightline",     "Bay Heroes", "/founder-office.jpg"),
   img("hero-technical",    "Technical Bay · E Sightline",      "Bay Heroes", "/media/technical-landing.jpg"),
   img("hero-capability",   "Capability Bay · SE Sightline",    "Bay Heroes", "/media/capability-landing.jpg"),
-  img("hero-operations",   "Operations Bay · SW Sightline",    "Bay Heroes", "/media/operations-landing.jpg"),
+  img("hero-operations",   "Operations Bay · SW Sightline",    "Bay Heroes", "/__l5e/assets-v1/6898bd4c-38ca-4d70-bfcd-4e3363550295/bay-04-operations-center-hero.jpg"),
   img("hero-vault",        "Evidence Vault · Landing",         "Bay Heroes", "/media/vault-landing.jpg"),
 
   // Certifications (jpg)
