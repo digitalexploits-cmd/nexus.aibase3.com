@@ -1,10 +1,6 @@
-# Quality-preserving performance, verified audio, and stadium checks
-- [x] Audit image/script loading and improve safe scheduling without altering media.
-- [x] Verify all four supplied Wikimedia audio URLs with browser requests and source-page licenses; add unchanged direct recordings and metadata/lazy-play tests.
-- [x] Verify all seven app entries, desktop/mobile stadium scenes and four nature tracks; 59 tests and automatic build passed.
-- [ ] Commit and request publishing to the existing Nexus domain; verify the updated published player.
-
-# CI lint repair only
-- [x] Fix five reproduced lint errors in Rotunda and BayShell with type-only changes and an explanatory catch comment.
-- [x] npm run lint passed with zero errors and seven unchanged warnings; 59 Vitest tests passed and automatic build passed.
-- [ ] Commit the lint repair and request publishing to the existing Nexus domain.
+# Replay control, weather previews, and Nexus favicon
+- [x] Add a discreet footer Replay intro control that clears the saved intro flag and reloads.
+- [x] Add validated weather query previews with unit coverage while preserving live-weather defaults and motion safeguards.
+- [x] Replace the default favicon with a Nexus navy/gold SVG, 256px PNG, and multi-size ICO across all HTML entry points.
+- [x] Verify lint, tests, automatic build, and the three features in the preview.
+- [ ] Commit and publish to the existing Nexus domain.

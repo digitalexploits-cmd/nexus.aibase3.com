@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { livingParticleLimit, livingState } from './livingEnvironment';
+import { applyWeatherPreview, livingParticleLimit, livingState, parseWeatherPreview } from './livingEnvironment';
 import { parseStLouisWeather } from '@/services/stLouisWeather';
 
 const weather = parseStLouisWeather({ current: { temperature_2m: 44.6, weather_code: 3, wind_speed_10m: 13.7, time: '2026-12-06T21:30' }, daily: { sunrise: ['2026-12-06T07:04'], sunset: ['2026-12-06T16:39'] } });
@@ -18,5 +18,25 @@ describe('weather-driven living scenes', () => {
   it('caps mobile particles below desktop', () => {
     expect(livingParticleLimit(390)).toBe(28);
     expect(livingParticleLimit(1068)).toBe(70);
+  });
+  it.each([
+    ['rain', { effect: 'rain' }],
+    ['snow', { effect: 'snow' }],
+    ['storm', { effect: 'storm' }],
+    ['fog', { effect: 'fog' }],
+    ['clouds', { effect: 'clouds' }],
+    ['clear-day', { effect: 'clear', phase: 'midday' }],
+    ['clear', { effect: 'clear', phase: 'midday' }],
+    ['clear-night', { effect: 'clear', phase: 'night' }],
+  ])('maps the weather preview %s without changing live weather data', (value, expected) => {
+    expect(parseWeatherPreview(`?weather=${value}`)).toEqual(expected);
+  });
+  it('preserves live solar timing for condition-only previews and ignores unknown values', () => {
+    const live = livingState(weather, new Date('2026-12-07T03:45:00Z'));
+    expect(applyWeatherPreview(live, '?weather=rain')).toEqual({ ...live, effect: 'rain' });
+    expect(applyWeatherPreview(live, '?weather=clear-night')).toEqual({ phase: 'night', effect: 'clear', lightsOn: true });
+    expect(applyWeatherPreview(live, '?weather=unknown')).toBe(live);
+    expect(applyWeatherPreview(live, '')).toBe(live);
+    expect(applyWeatherPreview(null, '?weather=rain')).toBeNull();
   });
 });

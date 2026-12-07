@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStLouisWeather } from '@/services/stLouisWeather';
-import { livingParticleLimit, livingState } from '@/lib/livingEnvironment';
+import { applyWeatherPreview, livingParticleLimit, livingState } from '@/lib/livingEnvironment';
 
 type Scene = 'rotunda' | 'office' | 'stadium';
 export function LivingEnvironment({ scene }: { scene: Scene }) {
   const weather = useStLouisWeather();
   const [clock, setClock] = useState(() => new Date());
   const canvas = useRef<HTMLCanvasElement>(null);
-  const state = weather ? livingState(weather, clock) : null;
+  const state = weather ? applyWeatherPreview(livingState(weather, clock), window.location.search) : null;
   useEffect(() => {
     const timer = setInterval(() => { if (!document.hidden) setClock(new Date()); }, 10000);
     return () => clearInterval(timer);

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Nexus</title>
+  <rect width="256" height="256" rx="36" fill="hsl(220, 55%, 7%)"/>
+  <path d="M60 196V60h30l76 84V60h30v136h-30l-76-84v84z" fill="hsl(41, 65%, 56%)"/>
+</svg>

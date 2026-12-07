@@ -13,4 +13,30 @@ export function livingState(weather: StLouisWeather, date: Date) {
   const effect: LivingEffect = [95, 96, 99].includes(code) ? 'storm' : [71, 73, 75, 77, 85, 86].includes(code) ? 'snow' : [45, 48].includes(code) ? 'fog' : [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code) ? 'rain' : code >= 2 && code <= 3 ? 'clouds' : 'clear';
   return { phase, effect, lightsOn: phase === 'night' || phase === 'dusk' };
 }
+
+type WeatherPreview = { effect: LivingEffect; phase?: 'midday' | 'night' };
+
+export function parseWeatherPreview(search: string): WeatherPreview | null {
+  const value = new URLSearchParams(search).get('weather')?.toLowerCase();
+  switch (value) {
+    case 'rain': return { effect: 'rain' };
+    case 'snow': return { effect: 'snow' };
+    case 'storm': return { effect: 'storm' };
+    case 'fog': return { effect: 'fog' };
+    case 'clouds': return { effect: 'clouds' };
+    case 'clear':
+    case 'clear-day': return { effect: 'clear', phase: 'midday' };
+    case 'clear-night': return { effect: 'clear', phase: 'night' };
+    default: return null;
+  }
+}
+
+export function applyWeatherPreview(state: ReturnType<typeof livingState>, search: string) {
+  if (!state) return null;
+  const preview = parseWeatherPreview(search);
+  if (!preview) return state;
+  const phase = preview.phase ?? state.phase;
+  return { phase, effect: preview.effect, lightsOn: phase === 'night' || phase === 'dusk' };
+}
+
 export const livingParticleLimit = (width: number) => width <= 640 ? 28 : 70;

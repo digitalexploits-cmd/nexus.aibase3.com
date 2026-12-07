@@ -155,7 +155,23 @@ export const BottomBar = () => (
           <a className="text-muted-foreground hover:text-primary underline underline-offset-4" href="mailto:anthony@aibase3.com">anthony@aibase3.com</a>
         </div>
       </div>
-      <div className="tick">© {new Date().getFullYear()} · Nexus operating shell</div>
+      <div className="flex flex-col items-start md:items-end gap-3">
+        <button
+          id="replay-intro"
+          type="button"
+          className="tick text-muted-foreground hover:text-primary transition-colors"
+          onClick={() => {
+            try {
+              window.localStorage.removeItem("nexus.introSeen");
+            } finally {
+              window.location.reload();
+            }
+          }}
+        >
+          Replay intro
+        </button>
+        <div className="tick">© {new Date().getFullYear()} · Nexus operating shell</div>
+      </div>
     </div>
   </footer>
 );
