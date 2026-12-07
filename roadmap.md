@@ -9,4 +9,4 @@
 # Compact ambient audio
 - [x] Default to a small Audio opener with independent collapse and compact pause controls.
 - [x] Preserve all tracks and credits; keep the expanded player separate from weather and navigation.
-- [ ] Run checks, publish, and verify live desktop/mobile playback after collapsing.
+- [x] Run checks, publish, and verify live desktop/mobile playback after collapsing.
