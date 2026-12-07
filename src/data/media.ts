@@ -91,9 +91,9 @@ export const MEDIA_LIBRARY: MediaItem[] = [
 
   // ─── Images ─────────────────────────────────────────────────────────────
   img("hero-rotunda",      "Rotunda · Panoramic Hero",         "Bay Heroes", "/__l5e/assets-v1/681bea02-2f61-49a6-be5c-26fa9e58d577/rotunda-hero.png"),
-  img("hero-mission",      "Mission Bay · N/NE Sightline",     "Bay Heroes", "/founder-office.jpg"),
-  img("hero-technical",    "Technical Bay · E Sightline",      "Bay Heroes", "/media/technical-landing.jpg"),
-  img("hero-capability",   "Capability Bay · SE Sightline",    "Bay Heroes", "/media/capability-landing.jpg"),
+  img("hero-mission",      "Mission Bay · N/NE Sightline",     "Bay Heroes", "/__l5e/assets-v1/dcbe91d2-f468-4698-b57b-2336717501f5/bay-01-mission-brief-hero.jpg"),
+  img("hero-technical",    "Technical Bay · E Sightline",      "Bay Heroes", "/__l5e/assets-v1/7e35788d-790a-458f-a5e3-74758f48f1fb/bay-02-technical-brief-hero.jpg"),
+  img("hero-capability",   "Capability Bay · SE Sightline",    "Bay Heroes", "/__l5e/assets-v1/7dcfe396-5f50-42bf-a320-ebc50215c9ff/bay-03-capability-brief-hero.jpg"),
   img("hero-operations",   "Operations Bay · SW Sightline",    "Bay Heroes", "/__l5e/assets-v1/6898bd4c-38ca-4d70-bfcd-4e3363550295/bay-04-operations-center-hero.jpg"),
   img("hero-vault",        "Evidence Vault · Landing",         "Bay Heroes", "/media/vault-landing.jpg"),
 
