@@ -21,9 +21,17 @@ const STALL_TIMEOUT_MS = 6000;
  */
 export const IntroOverlay = ({ onComplete }: Props) => {
   const reducedRef = useRef(prefersReducedMotion());
+  const [skipOnEntry] = useState(() => {
+    if (reducedRef.current) return true;
+    try {
+      return window.localStorage.getItem("nexus.introSeen") === "1";
+    } catch {
+      return false;
+    }
+  });
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [fading, setFading] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(skipOnEntry);
   const finishedRef = useRef(false);
 
   const finish = useCallback(() => {
@@ -40,11 +48,8 @@ export const IntroOverlay = ({ onComplete }: Props) => {
 
   // Reduced motion OR returning visitor → skip immediately
   useEffect(() => {
-    if (reducedRef.current) { finish(); return; }
-    try {
-      if (window.localStorage.getItem("nexus.introSeen") === "1") finish();
-    } catch { /* ignore */ }
-  }, [finish]);
+    if (skipOnEntry) finish();
+  }, [finish, skipOnEntry]);
 
   // Escape to skip
   useEffect(() => {
