@@ -53,6 +53,8 @@ export function TelemetryWidget({ channel, className, index = 0 }: TelemetryWidg
       {channel.sparkline && channel.sparkline.length > 1 && (
         <div className="mt-3 h-10 w-full opacity-80">
           <svg
+            role="img"
+            aria-label={`${channel.label} recent readings`}
             viewBox={`0 0 ${channel.sparkline.length - 1} 40`}
             className="h-full w-full"
             preserveAspectRatio="none"

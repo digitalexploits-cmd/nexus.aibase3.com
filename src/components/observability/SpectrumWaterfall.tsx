@@ -55,7 +55,7 @@ export function SpectrumWaterfall({
 
       {/* Main spectrum bars */}
       <div className="px-3 pb-2" style={{ height }}>
-        <svg viewBox={`0 0 ${bins.length} 100`} className="h-full w-full" preserveAspectRatio="none">
+        <svg role="img" aria-label="Signal spectrum showing relative magnitude by frequency" viewBox={`0 0 ${bins.length} 100`} className="h-full w-full" preserveAspectRatio="none">
           {bins.map((bin, i) => {
             const h = (bin.magnitude / maxMag) * 92;
             return (

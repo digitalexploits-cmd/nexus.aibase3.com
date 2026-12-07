@@ -68,7 +68,7 @@ export const MissionBrief = ({ onOpenVault, onContact }: Props) => {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_60%_40%,#111d2e_0%,#080c14_70%)]" />
         <img
           src="/founder-office.jpg"
-          alt="Founder office — Mission Brief environment"
+          alt="Founder workstation with multiple monitors, framed certificates, and a view of Busch Stadium"
           className={`absolute inset-0 w-full h-full object-cover brightness-[1.35] contrast-[1.04] saturate-[1.12] transition-opacity duration-700 ease-out ${bgLoaded ? "opacity-100" : "opacity-0"}`}
           draggable={false}
           loading="eager"

@@ -92,7 +92,7 @@ export function MotorDigitalTwin({ state, className, interactive = true }: Motor
         className="relative z-10 my-6"
         style={{ rotateY: springRotate, transformStyle: "preserve-3d" }}
       >
-        <svg width="220" height="160" viewBox="0 0 220 160" fill="none" className="drop-shadow-2xl">
+        <svg role="img" aria-label={`Motor illustration for ${state.name}`} width="220" height="160" viewBox="0 0 220 160" fill="none" className="drop-shadow-2xl">
           {/* shaft left */}
           <rect x="8" y="68" width="28" height="16" rx="3" fill="#1e293b" stroke="#334155" strokeWidth="1" />
           {/* main body */}

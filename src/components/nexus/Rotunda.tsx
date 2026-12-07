@@ -51,7 +51,7 @@ export const Rotunda = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =>
   if (reduced) {
     return (
       <section className="relative h-[100dvh] w-full overflow-hidden bg-[#05070a]">
-        <img src={ROTUNDA_HERO} alt="Nexus rotunda" className="absolute inset-0 w-full h-full object-cover opacity-70" draggable={false} />
+        <img src={ROTUNDA_HERO} alt="Nexus rotunda overlooking the Gateway Arch in St. Louis" className="absolute inset-0 w-full h-full object-cover opacity-70" draggable={false} />
         <div className="absolute inset-0 bg-background/60" />
         <LivingEnvironment scene="rotunda" />
         <div className="relative z-10 h-full flex flex-col items-center justify-center gap-4 container">
@@ -288,7 +288,7 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
         <img
           ref={imageRef}
           src={ROTUNDA_HERO}
-          alt="Nexus rotunda panorama"
+          alt="Panoramic view of the Nexus rotunda overlooking the Gateway Arch in St. Louis"
           className="block max-w-none w-full h-full object-cover"
           style={{ filter: "brightness(1.08) contrast(1.06) saturate(1.10)" }}
           draggable={false}

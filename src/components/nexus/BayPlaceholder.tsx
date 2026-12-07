@@ -33,7 +33,7 @@ export const BayPlaceholder = ({
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,#111d2e_0%,#080c14_75%)]" />
         <img
           src={heroImage}
-          alt={`${title} — immersive environment`}
+          alt={`${title} workstation with monitors and a St. Louis window view`}
           className="absolute inset-0 w-full h-full object-cover"
           draggable={false}
           loading="eager"

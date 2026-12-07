@@ -7,7 +7,7 @@
 <meta name="description" content="Explore the SENTRY experimental terminal for magnetic and acoustic signal displays using available device sensors. Sensor access depends on browser support and permission.">
 <link rel="canonical" href="https://nexus.aibase3.com/apps/sentry.html">
     <style>
-        body { background: #000; color: #00ff41; font-family: 'Courier New', Courier, monospace; overflow: hidden; margin: 0; }
+        body { background: #000; color: #00ff41; font-family: 'Courier New', Courier, monospace; overflow-x: hidden; overflow-y: auto; margin: 0; }
         #header { padding: 10px; border-bottom: 2px solid #00ff41; background: #001a00; font-weight: bold; }
         #dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 10px; height: 30vh; }
         .module { border: 1px solid #00ff41; padding: 10px; background: rgba(0, 255, 65, 0.05); }
@@ -15,6 +15,9 @@
         .alert { color: #ff0000; font-weight: bold; animation: blink 1s infinite; }
         @keyframes blink { 0% {opacity: 1;} 50% {opacity: 0;} 100% {opacity: 1;} }
     </style>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<meta name="theme-color" content="hsl(220 55% 7%)">
+<link rel="stylesheet" href="/apps/nexus-access.css">
 </head>
 <body>
     <div id="header">SENTRY // NODE_LG_ALPHA // STATUS: INGESTING</div>
@@ -109,5 +112,10 @@
             document.getElementById('header').innerText += " // KERNEL_ENGAGED";
         });
     </script>
+<nav class="nexus-return-nav" aria-label="Nexus return navigation">
+  <a href="/">Home</a>
+  <a href="/founder">The Founder</a>
+  <a href="/#contact">Request a Briefing</a>
+</nav>
 </body>
 </html>

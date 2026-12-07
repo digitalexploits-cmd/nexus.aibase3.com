@@ -75,7 +75,7 @@ export function KpiCard({ data, className, index = 0 }: KpiCardProps) {
 
       {data.sparkline && data.sparkline.length > 1 && (
         <div className="mt-4 h-8 w-full">
-          <svg viewBox={`0 0 ${data.sparkline.length - 1} 32`} className="h-full w-full" preserveAspectRatio="none">
+          <svg role="img" aria-label={`${data.label} recent trend`} viewBox={`0 0 ${data.sparkline.length - 1} 32`} className="h-full w-full" preserveAspectRatio="none">
             <polyline
               fill="none"
               stroke="hsl(var(--primary) / 0.55)"

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ExecutiveDashboard } from "@/components/observability";
+import { AppReturnNav } from "@/components/AppReturnNav";
 import { mockSnapshot } from "@/data/mockObservability";
 import { adaptObservabilityPayload } from "@/services/observabilityAdapter";
 import type { ObservabilitySnapshot } from "@/types/observability";
@@ -45,6 +46,7 @@ export default function ObservabilityDemo() {
         partial={adapted.ok ? adapted.partial : false}
         errorMessage={adapterError}
       />
+      <AppReturnNav />
     </div>
   );
 }

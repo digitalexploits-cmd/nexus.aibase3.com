@@ -1,0 +1,36 @@
+/* Shared navigation and keyboard access; uses the existing Nexus palette. */
+:root {
+  --nexus-background: hsl(220 55% 7%);
+  --nexus-gold: hsl(41 70% 62%);
+  --nexus-border: hsl(41 30% 25%);
+}
+:is(a[href], button, input, select, textarea, [tabindex], [role="button"]):focus-visible {
+  outline: 2px solid var(--nexus-gold) !important;
+  outline-offset: 3px !important;
+}
+.nexus-return-nav {
+  position: static;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100vw;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  clear: both;
+  margin-top: 24px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--nexus-border);
+  background: var(--nexus-background);
+  color: var(--nexus-gold);
+  font: 12px/1.5 ui-monospace, monospace;
+}
+.nexus-return-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--nexus-gold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media print { .nexus-return-nav { display: none; } }

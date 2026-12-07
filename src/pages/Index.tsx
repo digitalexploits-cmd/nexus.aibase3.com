@@ -79,10 +79,12 @@ const Index = () => {
   const [view, setView] = useState<View>(() => hashToView(window.location.hash));
   const [vaultOpen, setVaultOpen] = useState(false);
   const [ledgerOpen, setLedgerOpen] = useState(false);
+  const [returnToLedgerTrigger, setReturnToLedgerTrigger] = useState(false);
   const openClaimsLedger = useCallback(() => {
+    setReturnToLedgerTrigger(vaultOpen);
     setVaultOpen(false);
     setLedgerOpen(true);
-  }, []);
+  }, [vaultOpen]);
   const [introDone, setIntroDone] = useState(false);
   const [transition, setTransition] = useState<{ label: string; kind: TransitionKind; bgImage?: string; bgVideo?: string; code?: string; tag?: string; durationMs?: number } | null>(null);
 
@@ -162,6 +164,7 @@ const Index = () => {
   }, [view, runTransition]);
 
   const openVault = useCallback(() => {
+    setReturnToLedgerTrigger(false);
     if (prefersReducedMotion()) {
       setVaultOpen(true);
       return;
@@ -265,8 +268,9 @@ const Index = () => {
         onOpenChange={closeVault}
         onReturnToRotunda={goHome}
         onOpenClaimsLedger={openClaimsLedger}
+        returnToLedgerTrigger={returnToLedgerTrigger}
       />
-      <ClaimsLedger open={ledgerOpen} onOpenChange={setLedgerOpen} />
+      <ClaimsLedger open={ledgerOpen} onOpenChange={setLedgerOpen} onReturnToVault={returnToLedgerTrigger ? () => setVaultOpen(true) : undefined} />
 
       {transition && (
         <BayTransition

@@ -75,6 +75,9 @@
     --environment-cloud: 215 12% 58%;
     --environment-pale: 215 25% 88%;
     --environment-leaf: 145 18% 24%;
+    --print-background: 0 0% 100%;
+    --print-foreground: 0 0% 0%;
+    --print-border: 0 0% 65%;
   }
 
   .dark {
@@ -1396,4 +1399,68 @@ button, [role="button"], a, .panel {
   .pl-bloom {
     animation: none !important;
   }
+}
+
+/* Outside cascade layers so utility outline resets cannot hide keyboard focus. */
+.evidence-vault-dialog { position: fixed; }
+:is(a[href], button, input, select, textarea, [tabindex], [role="button"]):focus-visible {
+  outline: 2px solid hsl(var(--interactive)) !important;
+  outline-offset: 3px !important;
+}
+
+@media print {
+  @page { size: landscape; margin: 12mm; }
+  html, body { height: auto !important; overflow: visible !important; }
+  body {
+    background: hsl(var(--print-background)) !important;
+    color: hsl(var(--print-foreground)) !important;
+    background-image: none !important;
+  }
+  .environment-dock, .living-environment, .app-return-nav,
+  header.fixed, nav, video, canvas, [data-radix-popper-content-wrapper],
+  [data-state][aria-hidden="true"], .claims-print-controls {
+    display: none !important;
+  }
+  body:has(.claims-print-view) > :not(:has(.claims-print-view)):not(.claims-print-view) {
+    display: none !important;
+  }
+  body:has(.claims-print-view) > :has(.claims-print-view) {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .claims-print-view, .claims-print-view * {
+    background: hsl(var(--print-background)) !important;
+    color: hsl(var(--print-foreground)) !important;
+    border-color: hsl(var(--print-border)) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .claims-print-view {
+    position: static !important;
+    transform: none !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    padding: 0 !important;
+  }
+  .claims-print-view > button { display: none !important; }
+  .claims-print-table {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  .claims-print-view table { width: 100% !important; min-width: 0 !important; table-layout: fixed; font-size: 9pt; }
+  .claims-print-view thead { display: table-header-group; position: static !important; }
+  .claims-print-view th, .claims-print-view td { padding: 6pt !important; overflow-wrap: anywhere; }
+  .claims-print-view tr, .claims-print-view article { break-inside: avoid; page-break-inside: avoid; }
+  .claims-print-view a { white-space: normal !important; height: auto !important; }
 }

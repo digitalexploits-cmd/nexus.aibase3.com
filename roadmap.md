@@ -1,5 +1,5 @@
-# SEO pack, 404, and footer completion
-- [x] Add metadata for the ten existing public routes, exact sitemap and robots directive, verified-only schema, and Founder share cards.
-- [x] Design the 404 using existing styles and three requested destination links; preserve Mission/Contact anchors through the unchanged intro.
-- [x] Complete footer details and add both last-verified lines without altering existing copy or imagery.
-- [x] Verify metadata, navigation, desktop/mobile layouts, 55 tests, and automatic build; commit only, do not publish.
+# App return navigation, accessibility, and printing
+- [x] Add the three requested return links to all seven static apps and Observability Demo; audit bay app destinations.
+- [x] Audit image descriptions, strengthen keyboard focus, verify both dialogs and audio/weather labels.
+- [x] Add clean Claims Ledger printing and verify existing favicon/navy metadata across all eight HTML heads.
+- [x] Verify desktop/mobile navigation, keyboard dialogs, four-page print output, 58 passing tests, and automatic build; commit only, do not publish.

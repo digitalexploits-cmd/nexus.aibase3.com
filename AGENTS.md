@@ -9,3 +9,6 @@
 - Composite living weather as pointer-transparent layers over existing scene media; derive solar state from the Chicago clock and fetched sunrise/sunset, and pause canvases when hidden, offscreen, or reduced-motion is requested.
 - Reframe the rotunda by its initial vertical camera position only; retain the original full-resolution asset, aspect ratio, and panorama travel.
 - Own React route metadata in RouteSeo with a shared route catalog, and static app metadata in each HTML head; this prevents inherited titles and duplicate canonical tags while preserving static social fallbacks.
+- Share static-app return navigation and focus styling through one stylesheet; keep each return strip in normal document flow to avoid covering app content.
+- Let Radix manage dialog focus containment and Escape, restoring external openers through the shared focus-return hook; reopen the Vault context when returning from its Ledger entry point.
+- Scope Claims Ledger print isolation to its dedicated print class; remove portal positioning and scrolling so every visible entry can paginate without printing the surrounding experience.

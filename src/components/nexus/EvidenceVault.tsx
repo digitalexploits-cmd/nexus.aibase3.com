@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useDialogFocusReturn } from "@/hooks/use-dialog-focus-return";
 import {
   Dialog,
   DialogContent,
@@ -17,6 +18,7 @@ interface Props {
   onOpenChange: (v: boolean) => void;
   onReturnToRotunda?: () => void;
   onOpenClaimsLedger: () => void;
+  returnToLedgerTrigger?: boolean;
 }
 
 const BAYS = ["01", "02", "03", "04"] as const;
@@ -36,7 +38,9 @@ const statusTone: Record<EvidenceStatus, string> = {
   "Research Stage": "status-research",
 };
 
-export const EvidenceVault = ({ open, onOpenChange, onReturnToRotunda, onOpenClaimsLedger }: Props) => {
+export const EvidenceVault = ({ open, onOpenChange, onReturnToRotunda, onOpenClaimsLedger, returnToLedgerTrigger }: Props) => {
+  const focusReturn = useDialogFocusReturn();
+  const ledgerTrigger = useRef<HTMLButtonElement>(null);
   const [status, setStatus] = useState<EvidenceStatus | "ALL">("ALL");
   const [bay, setBay] = useState<string>("ALL");
   const [query, setQuery] = useState("");
@@ -85,7 +89,10 @@ export const EvidenceVault = ({ open, onOpenChange, onReturnToRotunda, onOpenCla
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bay-depth-stage max-w-6xl w-[95vw] p-0 bg-background border-[rgba(80,160,255,0.28)] shadow-[0_40px_120px_rgba(0,0,0,0.55),0_0_60px_rgba(70,150,255,0.18)] overflow-hidden">
+      <DialogContent {...focusReturn} onOpenAutoFocus={(event) => {
+        if (!returnToLedgerTrigger) focusReturn.onOpenAutoFocus();
+        if (returnToLedgerTrigger) { event.preventDefault(); ledgerTrigger.current?.focus(); }
+      }} className="evidence-vault-dialog bay-depth-stage max-w-6xl w-[95vw] max-h-[92dvh] p-0 bg-background border-[rgba(80,160,255,0.28)] shadow-[0_40px_120px_rgba(0,0,0,0.55),0_0_60px_rgba(70,150,255,0.18)] overflow-y-auto">
         <div className="bay-depth-ambient pointer-events-none absolute inset-0" aria-hidden="true" />
         <span className="bay-depth-orb pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full" aria-hidden="true" />
         <span className="bay-depth-orb pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full" aria-hidden="true" />
@@ -109,7 +116,7 @@ export const EvidenceVault = ({ open, onOpenChange, onReturnToRotunda, onOpenCla
               </DialogDescription>
             </div>
             <div className="flex gap-2 flex-wrap">
-            <Button variant="outline" onClick={onOpenClaimsLedger} className="mono text-xs">
+            <Button ref={ledgerTrigger} variant="outline" onClick={onOpenClaimsLedger} className="mono text-xs">
               CLAIMS LEDGER
             </Button>
             <Button
@@ -179,6 +186,7 @@ export const EvidenceVault = ({ open, onOpenChange, onReturnToRotunda, onOpenCla
           <div className="flex items-center gap-3">
             <span className="tick shrink-0">SEARCH</span>
             <Input
+              aria-label="Search evidence cards"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter by title, claim, type, audience…"

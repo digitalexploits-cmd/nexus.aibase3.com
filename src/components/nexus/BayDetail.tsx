@@ -150,7 +150,7 @@ export const BayDetail = ({
         {heroImage && (
           <img
             src={heroImage}
-            alt={`${title} — immersive environment`}
+            alt={`${title} workstation with monitors and a St. Louis window view`}
             className={`absolute inset-0 w-full h-full object-cover brightness-[1.20] contrast-[1.04] saturate-[1.10] transition-opacity duration-700 ease-out ${bgLoaded ? "opacity-100" : "opacity-0"}`}
             draggable={false}
             loading="eager"

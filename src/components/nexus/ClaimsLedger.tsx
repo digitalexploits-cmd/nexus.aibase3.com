@@ -8,8 +8,10 @@ import { CLAIMS_LEDGER, CLAIM_SOURCES, CLAIM_STATUSES, filterClaims, type ClaimS
 import type { EvidenceStatus } from "@/data/content";
 import { REPORTED_VALIDATION } from "@/data/validation";
 import { NSF_PITCH_STATUS } from "@/data/nsf";
+import { useDialogFocusReturn } from "@/hooks/use-dialog-focus-return";
 
-export function ClaimsLedger({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function ClaimsLedger({ open, onOpenChange, onReturnToVault }: { open: boolean; onOpenChange: (open: boolean) => void; onReturnToVault?: () => void }) {
+  const focusReturn = useDialogFocusReturn(onReturnToVault);
   const [status, setStatus] = useState<EvidenceStatus | "All">("All");
   const [source, setSource] = useState<ClaimSource | "All">("All");
   const [query, setQuery] = useState("");
@@ -21,7 +23,7 @@ export function ClaimsLedger({ open, onOpenChange }: { open: boolean; onOpenChan
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-7xl w-[96vw] max-h-[92dvh] flex flex-col gap-0 overflow-hidden p-0 border-primary/40 bg-background">
+      <DialogContent {...focusReturn} className="claims-print-view max-w-7xl w-[96vw] max-h-[92dvh] flex flex-col gap-0 overflow-hidden p-0 border-primary/40 bg-background">
         <DialogHeader className="p-5 md:p-7 border-b border-border text-left shrink-0">
           <p className="mono text-xs text-primary">EVIDENCE ROOM / CLAIM REGISTER</p>
           <DialogTitle className="text-2xl md:text-3xl">Claims Ledger</DialogTitle>
@@ -33,7 +35,7 @@ export function ClaimsLedger({ open, onOpenChange }: { open: boolean; onOpenChan
             BAY 02 · REPORTED PROGRESS: Overall {REPORTED_VALIDATION.overall}% · Active {REPORTED_VALIDATION.active}/{REPORTED_VALIDATION.total} · Active Avg {REPORTED_VALIDATION.activeAverage}%
           </p>
         </DialogHeader>
-        <div className="p-4 md:px-7 border-b border-border grid grid-cols-2 md:grid-cols-[1fr_1fr_2fr_auto] gap-3 shrink-0">
+        <div className="claims-print-controls p-4 md:px-7 border-b border-border grid grid-cols-2 md:grid-cols-[1fr_1fr_2fr_auto] gap-3 shrink-0">
           <div className="space-y-1">
             <label className="mono text-xs text-muted-foreground" htmlFor="ledger-status">Status</label>
             <Select value={status} onValueChange={(value) => setStatus(value as EvidenceStatus | "All")}>
@@ -57,7 +59,7 @@ export function ClaimsLedger({ open, onOpenChange }: { open: boolean; onOpenChan
           </div>
           <Button variant="outline" size="icon" className="self-end" onClick={reset} aria-label="Reset ledger filters" title="Reset filters"><RotateCcw className="w-4 h-4" /></Button>
         </div>
-        <div className="overflow-auto min-h-0 flex-1" tabIndex={0} role="region" aria-label="Claims table">
+        <div className="claims-print-table overflow-auto min-h-0 flex-1" tabIndex={0} role="region" aria-label="Claims table">
           <table className="w-full min-w-[1050px] text-sm text-left border-collapse">
             <caption className="sr-only">Claims, evidence boundaries, and conditions for status changes</caption>
             <thead className="sticky top-0 z-10 bg-secondary text-primary mono text-xs">
@@ -80,7 +82,7 @@ export function ClaimsLedger({ open, onOpenChange }: { open: boolean; onOpenChan
             </tbody>
           </table>
         </div>
-        <div className="px-5 py-3 border-t border-border flex items-center justify-between gap-3 shrink-0">
+        <div className="claims-print-controls px-5 py-3 border-t border-border flex items-center justify-between gap-3 shrink-0">
           <p className="mono text-xs text-muted-foreground" role="status">{rows.length} of {CLAIMS_LEDGER.length} claims</p>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Close ledger</Button>
         </div>

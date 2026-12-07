@@ -142,7 +142,7 @@ export const BayShell = ({
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_55%_45%,#111d2e_0%,#080c14_75%)]" />
         <img
           src={heroImage}
-          alt={`${bayMeta.title} — immersive environment`}
+          alt={`${bayMeta.title} workstation with monitors and a St. Louis window view`}
           className={`bay-hero-img absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-out ${heroLoaded ? "opacity-100" : "opacity-0"}`}
           draggable={false}
           loading="eager"

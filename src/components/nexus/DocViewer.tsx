@@ -66,12 +66,12 @@ const Frame = ({ src, sandboxed = false }: { src: string; sandboxed?: boolean })
   );
 };
 
-const ImageBody = ({ src }: { src: string }) => {
+const ImageBody = ({ src, alt }: { src: string; alt: string }) => {
   const [error, setError] = useState(false);
   if (error) return <NotAvailable />;
   return (
     <div className="w-full max-h-[75vh] overflow-auto flex items-center justify-center bg-[#0b1220] p-4">
-      <img src={src} alt="document" className="max-w-full max-h-[75vh] object-contain" onError={() => setError(true)} />
+      <img src={src} alt={alt} className="max-w-full max-h-[75vh] object-contain" onError={() => setError(true)} />
     </div>
   );
 };
@@ -111,7 +111,7 @@ export const DocViewer = ({ doc, onOpenChange }: Props) => {
             <div className="bg-[#0b1220]">
               {doc.kind === "pdf" && <Frame src={doc.href} />}
               {doc.kind === "html" && <Frame src={doc.href} sandboxed />}
-              {doc.kind === "image" && <ImageBody src={doc.href} />}
+              {doc.kind === "image" && <ImageBody src={doc.href} alt={doc.title} />}
               {doc.kind === "video" && <VideoBody src={doc.href} />}
               {doc.kind === "text" && <TextBody href={doc.href} />}
             </div>
