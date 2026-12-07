@@ -179,7 +179,7 @@ export const Contact = () => {
           <ul className="text-xs text-[#8fa3b8] space-y-1.5 mono tracking-wide">
             <li>· Response typically within 2 business days</li>
             <li>· Evidence-labeled materials — no overclaim</li>
-            <li>· Zero tracking; your context stays with the founder</li>
+            <li>Anonymous visit statistics help us improve the site; no data is sold, and your briefing context stays private with the founder.</li>
           </ul>
         </div>
 

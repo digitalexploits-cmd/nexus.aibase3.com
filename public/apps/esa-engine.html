@@ -138,6 +138,20 @@ canvas{display:block;width:100%}
 .empty-icon{font-size:32px;margin-bottom:12px;opacity:.4}
 @media(max-width:1100px){.main{grid-template-columns:280px 1fr}.fault-grid{grid-template-columns:repeat(2,1fr)}.rmeta{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:768px){.main{grid-template-columns:1fr}.sidebar{position:static;max-height:none}.fault-grid{grid-template-columns:repeat(2,1fr)}}
+.guide-entry{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid var(--navy-b);background:var(--navy-mid)}
+.guide-entry p,.guide-narrative{line-height:1.6;color:var(--white);font-size:13px;max-width:72ch;overflow-wrap:anywhere}
+.guide-entry .btn{width:auto;min-height:44px}
+.esa-guide{border-top:2px solid var(--cyan);border-bottom:1px solid var(--navy-b);padding:16px 0;scroll-margin-top:100px}
+.esa-guide[hidden]{display:none}
+.guide-progress{font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:8px}
+.guide-title{font-family:var(--disp);font-size:22px;letter-spacing:0;margin-bottom:8px;outline:none}
+.guide-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.guide-actions .btn{width:auto;min-height:44px;letter-spacing:0}
+.guide-actions .btn:disabled{opacity:.45;cursor:default}
+.guide-actions .btn:focus-visible,.guide-entry .btn:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+.workspace{min-width:0}
+.tabs{overflow-x:auto;flex-shrink:0}.tab{white-space:nowrap}
+@media(max-width:768px){.guide-entry{padding:14px 16px}.guide-entry .btn{width:100%}.esa-guide{scroll-margin-top:120px}.health-panel{grid-template-columns:1fr}.health-meta{min-width:0}.h-stat{gap:12px;align-items:flex-start}.h-label,.h-val{min-width:0;overflow-wrap:anywhere}.h-val{text-align:right}.ch{flex-wrap:wrap;gap:8px}.report-block{padding:16px}.report-hdr{flex-wrap:wrap;gap:10px}}
 </style>
 </head>
 <body>
@@ -155,6 +169,11 @@ canvas{display:block;width:100%}
     <span style="color:var(--cyan)">v3.1</span>
   </div>
 </header>
+
+<section class="guide-entry" aria-label="ESA guided demo">
+  <div><div class="card-title">60-second guided demo · Synthetic sample</div><p>Raw current → spectrum → finding. Sample data and generated recommendations are illustrative, not customer records.</p></div>
+  <button type="button" class="btn btn-primary" id="guide-start">Start guided demo</button>
+</section>
 
 <div class="main">
 <aside class="sidebar">
@@ -240,6 +259,16 @@ canvas{display:block;width:100%}
 </aside>
 
 <main class="workspace">
+  <section class="esa-guide" id="esa-guide" aria-label="Guided sample walkthrough" hidden>
+    <div class="guide-progress" id="guide-progress" aria-live="polite"></div>
+    <h2 class="guide-title" id="guide-title" tabindex="-1"></h2>
+    <p class="guide-narrative" id="guide-narrative"></p>
+    <div class="guide-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="guide-back">← Back</button>
+      <button type="button" class="btn btn-primary btn-sm" id="guide-next">Next →</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="guide-dismiss">Dismiss guide</button>
+    </div>
+  </section>
   <div class="tabs">
     <button class="tab active" onclick="switchTab('spectrum')">FFT Spectrum</button>
     <button class="tab" onclick="switchTab('classifiers')">Fault Classifiers</button>
@@ -696,5 +725,6 @@ function init(){
 }
 document.addEventListener('DOMContentLoaded',init);
 </script>
+<script src="/apps/esa-guided-demo.js"></script>
 </body>
 </html>
