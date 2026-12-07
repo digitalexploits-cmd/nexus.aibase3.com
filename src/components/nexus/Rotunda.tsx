@@ -143,7 +143,7 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
     if (!interactedRef.current) {
       interactedRef.current = true;
       setHintVisible(false);
-      try { window.localStorage.setItem("nexus.rotunda.hintSeen", "1"); } catch {}
+      try { window.localStorage.setItem("nexus.rotunda.hintSeen", "1"); } catch { /* Storage may be unavailable; keep the hint dismissed for this visit. */ }
     }
   }, []);
 
@@ -497,7 +497,7 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
       {/* Drifting clouds through the dome oculus / upper glass — clipped, never inside */}
 
       {/* PREMIUM LIGHTING RIG — cinematic key/fill/rim/bloom/grade */}
-      <div aria-hidden className="premium-lighting" style={{ ["--bay-accent" as any]: "#4db7ff" }}>
+      <div aria-hidden className="premium-lighting" style={{ "--bay-accent": "#4db7ff" } as React.CSSProperties}>
         <div className="pl-key" />
         <div className="pl-fill" />
         <div className="pl-rim" />

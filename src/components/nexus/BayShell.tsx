@@ -137,7 +137,7 @@ export const BayShell = ({
       {/* ============ HERO — cinematic, stable, uncluttered ============ */}
       <section
         className="relative min-h-screen w-full overflow-hidden bg-[#05070a]"
-        style={{ ["--bay-accent" as any]: accent, ["--bay-hero-b" as any]: ambientBrightness.toFixed(3) }}
+        style={{ "--bay-accent": accent, "--bay-hero-b": ambientBrightness.toFixed(3) } as React.CSSProperties}
       >
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_55%_45%,#111d2e_0%,#080c14_75%)]" />
         <img
@@ -219,7 +219,7 @@ export const BayShell = ({
       {/* ============ DEPTH STAGE — cinematic depth for everything below the hero ============ */}
       <div
         className="bay-depth-stage relative"
-        style={{ ["--bay-accent" as any]: accent }}
+        style={{ "--bay-accent": accent } as React.CSSProperties}
       >
         {/* seam: hero -> stage, subtle horizon light */}
         <div
