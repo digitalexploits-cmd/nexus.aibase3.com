@@ -14,6 +14,10 @@
         #viz-container { height: 60vh; width: 100vw; background: #000; position: relative; }
         .alert { color: #ff0000; font-weight: bold; animation: blink 1s infinite; }
         @keyframes blink { 0% {opacity: 1;} 50% {opacity: 0;} 100% {opacity: 1;} }
+        .sample-report-banner { padding: 16px 24px; margin-bottom: 0; border-bottom: 1px solid var(--nexus-border); background: var(--nexus-background); }
+        .sample-report-eyebrow { font-family: ui-monospace, 'Courier New', monospace; font-size: 11px; line-height: 1.6; color: var(--nexus-gold); margin-bottom: 8px; overflow-wrap: anywhere; }
+        .sample-report-banner p { font-size: 13px; line-height: 1.6; max-width: 72ch; color: #e2eaf4; overflow-wrap: anywhere; }
+        @media (max-width: 768px) { .sample-report-banner { padding: 14px 16px; } }
     </style>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="256x256" href="/favicon-256.png">
@@ -22,6 +26,10 @@
 <link rel="stylesheet" href="/apps/nexus-access.css">
 </head>
 <body>
+<section class="sample-report-banner" aria-labelledby="sample-report-eyebrow">
+  <div class="sample-report-eyebrow" id="sample-report-eyebrow">SAMPLE TERMINAL · PUBLIC DEMONSTRATION</div>
+  <p>You are looking at the SENTRY experimental terminal — a public demonstration, not a live plant sensor or a customer record. It reads your own device's magnetic and acoustic sensors only where your browser allows it; otherwise it shows idle values. Read it in three steps: check the terminal status first, then the magnetic and acoustic readings, then what they would mean for a sensor check.</p>
+</section>
     <div id="header">SENTRY // NODE_LG_ALPHA // STATUS: INGESTING</div>
     
     <div id="dashboard">
