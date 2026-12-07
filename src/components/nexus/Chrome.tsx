@@ -1,5 +1,6 @@
 import { BRAND, BAYS, type BayId } from "@/data/content";
-import { Target, Waves, LayoutGrid, Radar, Lock, Compass } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Target, Waves, LayoutGrid, Radar, Lock, Compass, UserRound } from "lucide-react";
 
 interface TopBarProps {
   view: string;
@@ -53,7 +54,7 @@ export const TopBar = ({ view, currentBay = "home", onHome, onBay, onOpenVault }
         {/* Icon-only nav: bays + vault, visible on every viewport */}
         {(onBay || onOpenVault) && (
           <nav
-            className="flex items-center gap-1 sm:gap-1.5"
+            className="nav-rail flex items-center gap-1 sm:gap-1.5 min-w-0 max-w-full"
             aria-label="Nexus navigation"
           >
             {onHome && (
@@ -64,7 +65,7 @@ export const TopBar = ({ view, currentBay = "home", onHome, onBay, onOpenVault }
                   aria-label="Return to Rotunda"
                   aria-current={currentBay === "home" ? "page" : undefined}
                   title="Rotunda"
-                  className={`bay-hover-glow relative flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 min-w-[3.25rem] border transition-colors touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 ${
+                  className={`bay-hover-glow relative flex shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 py-1 min-w-[3.25rem] border transition-colors touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 ${
                     currentBay === "home"
                       ? "border-primary text-primary bg-primary/15 shadow-[0_0_16px_rgba(70,150,255,0.35)] cursor-default"
                       : "border-border/50 text-muted-foreground hover:text-primary hover:border-primary/60"
@@ -73,7 +74,7 @@ export const TopBar = ({ view, currentBay = "home", onHome, onBay, onOpenVault }
                   <Compass size={16} strokeWidth={1.75} />
                   <span className="mono text-[0.5rem] sm:text-[0.55rem] tracking-[0.16em] leading-none">ROTUNDA</span>
                 </button>
-                <div className="h-8 w-px bg-primary/25 mx-0.5" aria-hidden />
+                <div className="h-8 w-px shrink-0 bg-primary/25 mx-0.5" aria-hidden />
               </>
             )}
             {onBay && BAYS.map((b) => {
@@ -86,7 +87,7 @@ export const TopBar = ({ view, currentBay = "home", onHome, onBay, onOpenVault }
                   aria-label={`${b.index} · ${b.title}`}
                   aria-current={active ? "page" : undefined}
                   title={`${b.index} · ${b.title}`}
-                  className={`bay-hover-glow relative flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 min-w-[3.25rem] border transition-colors touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 ${
+                  className={`bay-hover-glow relative flex shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 py-1 min-w-[3.25rem] border transition-colors touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 ${
                     active
                       ? "border-primary text-primary bg-primary/15 shadow-[0_0_16px_rgba(70,150,255,0.35)]"
                       : "border-border/50 text-muted-foreground hover:text-primary hover:border-primary/60"
@@ -99,18 +100,28 @@ export const TopBar = ({ view, currentBay = "home", onHome, onBay, onOpenVault }
             })}
             {onOpenVault && (
               <>
-                <div className="h-8 w-px bg-primary/25 mx-0.5" aria-hidden />
+                <div className="h-8 w-px shrink-0 bg-primary/25 mx-0.5" aria-hidden />
                 <button
                   onClick={onOpenVault}
                   aria-label="Open Evidence Vault"
                   title="Evidence Vault"
-                  className="bay-hover-glow flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 min-w-[3.25rem] border border-primary/40 text-primary/90 hover:text-primary hover:border-primary/80 hover:bg-primary/10 transition-colors touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+                  className="bay-hover-glow flex shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 py-1 min-w-[3.25rem] border border-primary/40 text-primary/90 hover:text-primary hover:border-primary/80 hover:bg-primary/10 transition-colors touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
                 >
                   <Lock size={16} strokeWidth={1.75} />
                   <span className="mono text-[0.5rem] sm:text-[0.55rem] tracking-[0.16em] leading-none">VAULT</span>
                 </button>
               </>
             )}
+            <div className="h-8 w-px shrink-0 bg-primary/25 mx-0.5" aria-hidden />
+            <Link
+              to="/founder"
+              aria-label="The Founder"
+              title="The Founder"
+              className="bay-hover-glow flex shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 py-1 min-w-[3.25rem] border border-border/50 text-muted-foreground hover:text-primary hover:border-primary/60 transition-colors touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+            >
+              <UserRound size={16} strokeWidth={1.75} />
+              <span className="mono text-[0.5rem] sm:text-[0.55rem] tracking-[0.16em] leading-none whitespace-nowrap">The Founder</span>
+            </Link>
           </nav>
         )}
 

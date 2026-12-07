@@ -5,9 +5,10 @@ import { RESUME_URL } from "@/data/content";
 
 const DOSSIER_URL = "https://drive.google.com/file/d/1ZrOK0iEDrS6mYOs-L0ziua8SmTCGuC9I/view";
 const LINKEDIN_URL = "https://www.linkedin.com/in/anthony-mcgee-42879865";
-const PAGE_TITLE = "Anthony McGee — AI Solutions Architect";
+const PAGE_TITLE = "The Founder";
+const NAME_ROLE = "Anthony McGee — AI Solutions Architect";
 
-const Hire = () => {
+const Founder = () => {
   useEffect(() => {
     const previousTitle = document.title;
     document.title = PAGE_TITLE;
@@ -26,6 +27,9 @@ const Hire = () => {
                 <h1 id="profile-heading" className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.05] mt-5 text-balance">
                   {PAGE_TITLE}
                 </h1>
+                <p className="mono text-sm sm:text-base tracking-[0.08em] text-foreground/85 mt-3">
+                  {NAME_ROLE}
+                </p>
                 <div className="h-px w-28 bg-gradient-to-r from-primary to-transparent my-7" />
                 <p className="text-lg leading-relaxed text-muted-foreground max-w-2xl">
                   Built SINE~WaiV (deterministic electrical signature analysis) and the Nexus platform from scratch.
@@ -89,4 +93,4 @@ const Hire = () => {
   );
 };
 
-export default Hire;
+export default Founder;

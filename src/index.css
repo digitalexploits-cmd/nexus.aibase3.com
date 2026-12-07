@@ -132,6 +132,14 @@
     background-clip: padding-box;
   }
 
+  /* Nav rail — swipeable on narrow viewports, scrollbar hidden */
+  .nav-rail {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .nav-rail::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
   /* Refined image rendering */
   img, video { image-rendering: -webkit-optimize-contrast; }
   .technical-figure-legible { filter: var(--technical-figure-filter); }
