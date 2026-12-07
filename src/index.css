@@ -140,6 +140,21 @@
   }
   .nav-rail::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
+  /* Reserve scroll space so the fixed ambient controls never obscure footer content. */
+  .environment-content-space { padding-bottom: 220px; }
+  .environment-dock {
+    position: fixed; right: 16px; bottom: 16px; z-index: 30;
+    width: 340px; max-width: calc(100vw - 24px); padding: 12px;
+    background: hsl(var(--popover)); color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--border)); border-radius: 4px;
+    box-shadow: var(--shadow-panel);
+  }
+  .ambient-volume { accent-color: hsl(var(--primary)); height: 24px; }
+  @media (max-width: 640px) {
+    .environment-dock { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+    .environment-content-space { padding-bottom: calc(230px + env(safe-area-inset-bottom)); }
+  }
+
   /* Refined image rendering */
   img, video { image-rendering: -webkit-optimize-contrast; }
   .technical-figure-legible { filter: var(--technical-figure-filter); }

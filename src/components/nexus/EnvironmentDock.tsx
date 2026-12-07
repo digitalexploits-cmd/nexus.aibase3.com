@@ -1,0 +1,75 @@
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, ChevronUp, Loader2, Pause, Play, SkipBack, SkipForward, Volume2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { AMBIENT_TRACKS, nextTrackIndex } from '@/data/ambientTracks';
+import { stLouisTime, useStLouisWeather } from '@/services/stLouisWeather';
+
+export function EnvironmentDock() {
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [volume, setVolume] = useState(0.25);
+  const [expanded, setExpanded] = useState(true);
+  const [error, setError] = useState('');
+  const [time, setTime] = useState(() => stLouisTime(new Date()));
+  const weather = useStLouisWeather();
+  const track = AMBIENT_TRACKS[index];
+  const intent = useRef(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setTime(stLouisTime(new Date())), 1000);
+    return () => { clearInterval(timer); audio.current?.pause(); };
+  }, []);
+
+  async function playTrack(next: number) {
+    const id = ++intent.current;
+    setLoading(true); setError('');
+    // The audio element and src are created only following a visitor's Play action.
+    const player = audio.current ?? new Audio();
+    audio.current = player;
+    player.preload = 'none'; player.loop = true; player.volume = volume;
+    const url = new URL(AMBIENT_TRACKS[next].url, window.location.origin).href;
+    if (player.src !== url) player.src = url;
+    try {
+      await player.play();
+      if (id === intent.current) setPlaying(true);
+    } catch {
+      if (id === intent.current) { setPlaying(false); setError('Audio unavailable. Try another track.'); }
+    } finally { if (id === intent.current) setLoading(false); }
+  }
+
+  function pause() {
+    ++intent.current; audio.current?.pause(); setPlaying(false); setLoading(false);
+  }
+  function changeTrack(direction: number) {
+    const next = nextTrackIndex(index, direction);
+    const resume = playing || loading;
+    pause(); setIndex(next); setError('');
+    // Switching while paused never starts a request or resumes playback.
+    if (resume) void playTrack(next);
+  }
+
+  return (
+    <aside className="environment-dock" aria-label="Ambient audio and St. Louis weather">
+      {weather && <div className="border-b border-border pb-2 mb-2 text-[11px] leading-relaxed" aria-label="St. Louis live time and weather">
+        <div className="flex justify-between gap-2"><span className="text-primary">St. Louis · CT</span><time className="tabular-nums">{time}</time></div>
+        <div className="text-muted-foreground">{weather.temperatureF.toFixed(1)}°F · {weather.condition} · Wind {weather.windMph.toFixed(1)} mph</div>
+      </div>}
+      <div className="flex items-center gap-2">
+        <Button size="icon" className="shrink-0" aria-label={playing || loading ? 'Pause ambient audio' : 'Play ambient audio'} title={playing || loading ? 'Pause' : 'Play'} onClick={() => playing || loading ? pause() : void playTrack(index)}>
+          {loading ? <Loader2 className="animate-spin" /> : playing ? <Pause /> : <Play />}
+        </Button>
+        <div className="min-w-0 flex-1"><div className="text-[10px] uppercase text-muted-foreground">Ambient · {index + 1}/{AMBIENT_TRACKS.length}</div><div className="text-xs truncate" title={track.name}>{track.name}</div></div>
+        <Button variant="ghost" size="icon" aria-label="Previous ambient track" title="Previous track" onClick={() => changeTrack(-1)}><SkipBack /></Button>
+        <Button variant="ghost" size="icon" aria-label="Next ambient track" title="Next track" onClick={() => changeTrack(1)}><SkipForward /></Button>
+        <Button variant="ghost" size="icon" aria-label={expanded ? 'Collapse audio controls' : 'Expand audio controls'} aria-expanded={expanded} title={expanded ? 'Collapse' : 'Expand'} onClick={() => setExpanded(!expanded)}>{expanded ? <ChevronDown /> : <ChevronUp />}</Button>
+      </div>
+      {expanded && <div className="mt-2 space-y-2">
+        <div className="flex items-center gap-3"><Volume2 className="h-4 w-4 text-primary" aria-hidden="true" /><input className="ambient-volume flex-1 min-w-0" aria-label="Ambient volume" type="range" min="0" max="1" step="0.01" value={volume} onChange={e => { const value = Number(e.target.value); setVolume(value); if (audio.current) audio.current.volume = value; }} /></div>
+        <p className="text-[10px] leading-relaxed text-muted-foreground"><a className="underline" href={track.creditUrl} target="_blank" rel="noopener noreferrer">{track.name} — Kevin MacLeod</a> · <a className="underline" href={track.licenseUrl} target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Unchanged</p>
+      </div>}
+      {error && <p role="status" className="text-xs text-primary mt-2">{error}</p>}
+    </aside>
+  );
+}

@@ -7,6 +7,7 @@ import Index from "./pages/Index.tsx";
 import Founder from "./pages/Founder.tsx";
 import ObservabilityDemo from "./pages/ObservabilityDemo.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import { EnvironmentDock } from "@/components/nexus/EnvironmentDock";
 
 const queryClient = new QueryClient();
 
@@ -16,6 +17,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <div className="environment-content-space">
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/founder" element={<Founder />} />
@@ -23,6 +25,8 @@ const App = () => (
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </div>
+        <EnvironmentDock />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
