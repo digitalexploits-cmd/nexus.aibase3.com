@@ -71,7 +71,7 @@ const ImageBody = ({ src, alt }: { src: string; alt: string }) => {
   if (error) return <NotAvailable />;
   return (
     <div className="w-full max-h-[75vh] overflow-auto flex items-center justify-center bg-[#0b1220] p-4">
-      <img src={src} alt={alt} className="max-w-full max-h-[75vh] object-contain" onError={() => setError(true)} />
+      <img decoding="async" src={src} alt={alt} className="max-w-full max-h-[75vh] object-contain" onError={() => setError(true)} />
     </div>
   );
 };

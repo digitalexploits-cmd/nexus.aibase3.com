@@ -23,11 +23,11 @@ const kindIcon: Record<DocItem["kind"], string> = {
 const CardThumb = ({ d }: { d: DocItem }) => {
   const cls = "w-full h-full object-cover";
   if (d.thumb) {
-    return <img src={d.thumb} alt={d.title} className={cls} loading="lazy" />;
+    return <img src={d.thumb} alt={d.title} className={cls} loading="lazy" decoding="async" />;
   }
   if (d.kind === "pdf") return <PdfThumb url={d.href} className={cls} alt={d.title} />;
   if (d.kind === "video") return <VideoThumb url={d.href} className={cls} alt={d.title} />;
-  if (d.kind === "image") return <img src={d.href} alt={d.title} className={cls} loading="lazy" />;
+  if (d.kind === "image") return <img src={d.href} alt={d.title} className={cls} loading="lazy" decoding="async" />;
   return (
     <div className="w-full h-full flex items-center justify-center bg-[linear-gradient(160deg,#101e34,#1a2c48)] text-[#c9a24a] text-5xl opacity-70">
       {kindIcon[d.kind]}

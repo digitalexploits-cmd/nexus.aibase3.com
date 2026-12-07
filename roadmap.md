@@ -1,5 +1,5 @@
-# App return navigation, accessibility, and printing
-- [x] Add the three requested return links to all seven static apps and Observability Demo; audit bay app destinations.
-- [x] Audit image descriptions, strengthen keyboard focus, verify both dialogs and audio/weather labels.
-- [x] Add clean Claims Ledger printing and verify existing favicon/navy metadata across all eight HTML heads.
-- [x] Verify desktop/mobile navigation, keyboard dialogs, four-page print output, 58 passing tests, and automatic build; commit only, do not publish.
+# Quality-preserving performance, verified audio, and stadium checks
+- [x] Audit image/script loading and improve safe scheduling without altering media.
+- [x] Verify all four supplied Wikimedia audio URLs with browser requests and source-page licenses; add unchanged direct recordings and metadata/lazy-play tests.
+- [x] Verify all seven app entries, desktop/mobile stadium scenes and four nature tracks; 59 tests and automatic build passed.
+- [ ] Commit and request publishing to the existing Nexus domain; verify the updated published player.

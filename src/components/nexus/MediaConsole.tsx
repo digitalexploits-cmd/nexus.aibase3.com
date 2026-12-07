@@ -198,7 +198,7 @@ const MediaThumb = ({ item, active }: { item: MediaItem; active: boolean }) => {
   if (item.kind === "image") {
     return (
       <div className={box}>
-        <img src={item.url} alt="" loading="lazy" className="w-full h-full object-cover" />
+        <img src={item.url} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
       </div>
     );
   }
@@ -247,7 +247,7 @@ const MediaPreview = ({ item }: { item: MediaItem }) => {
       </div>
       <div className="flex-1 min-h-0 bg-background/70 flex items-center justify-center overflow-hidden">
         {item.kind === "image" && (
-          <img src={item.url} alt={item.title} className="max-w-full max-h-full object-contain" />
+          <img decoding="async" src={item.url} alt={item.title} className="max-w-full max-h-full object-contain" />
         )}
         {item.kind === "video" && (
           <video

@@ -64,7 +64,7 @@ export const VideoThumb = ({ url, alt = "Video poster", className }: Props) => {
   return (
     <div className={`relative overflow-hidden bg-[#0a1424] ${className ?? ""}`}>
       {src ? (
-        <img src={src} alt={alt} className="w-full h-full object-cover" loading="lazy" />
+        <img src={src} alt={alt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
       ) : failed ? (
         <div className="w-full h-full flex items-center justify-center text-[#c9a24a] text-5xl opacity-70">▷</div>
       ) : (

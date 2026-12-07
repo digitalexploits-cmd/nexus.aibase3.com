@@ -12,3 +12,5 @@
 - Share static-app return navigation and focus styling through one stylesheet; keep each return strip in normal document flow to avoid covering app content.
 - Let Radix manage dialog focus containment and Escape, restoring external openers through the shared focus-return hook; reopen the Vault context when returning from its Ledger entry point.
 - Scope Claims Ledger print isolation to its dedicated print class; remove portal positioning and scrolling so every visible entry can paginate without printing the surrounding experience.
+
+- Keep the full-resolution rotunda image eager/high-priority; defer app dependencies only with initialization ordered after their load, preserving media quality.

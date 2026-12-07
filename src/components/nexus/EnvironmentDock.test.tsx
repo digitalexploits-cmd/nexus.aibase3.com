@@ -23,10 +23,26 @@ describe('manual ambient audio', () => {
     fireEvent.click(screen.getByLabelText('Next ambient track'));
     expect(player.play).toHaveBeenCalledOnce();
   });
+  it('requires license and source metadata for every admitted track', () => {
+    for (const track of AMBIENT_TRACKS) {
+      expect(track.license).toBeTruthy();
+      expect(new URL(track.licenseUrl).protocol).toBe('https:');
+      expect(['incompetech.com', 'commons.wikimedia.org']).toContain(new URL(track.creditUrl).hostname);
+      expect(new URL(track.sourceUrl).protocol).toBe('https:');
+    }
+  });
   it('wraps verified tracks in both directions', () => {
-    expect(AMBIENT_TRACKS.length).toBe(4);
-    expect(nextTrackIndex(3, 1)).toBe(0);
-    expect(nextTrackIndex(0, -1)).toBe(3);
-    expect(AMBIENT_TRACKS.every(track => track.license === 'CC BY 4.0')).toBe(true);
+    expect(AMBIENT_TRACKS.length).toBe(8);
+    expect(nextTrackIndex(7, 1)).toBe(0);
+    expect(nextTrackIndex(0, -1)).toBe(7);
+    expect(AMBIENT_TRACKS.slice(0, 4).every(track => track.author === 'Kevin MacLeod' && track.license === 'CC BY 4.0')).toBe(true);
+    expect(AMBIENT_TRACKS.slice(4).map(track => [track.name, track.author, track.license])).toEqual([
+      ['Rain', 'ezwa', 'Public domain'], ['Ocean Waves', 'Luftrum', 'CC BY 3.0'],
+      ['Forest Ambience', 'nille', 'Public domain'], ['Night Crickets', 'DrTrumpet', 'CC BY-SA 4.0'],
+    ]);
+    expect(AMBIENT_TRACKS[4].url).toBe('https://upload.wikimedia.org/wikipedia/commons/0/0e/Rain_%281%29.ogg');
+    expect(AMBIENT_TRACKS[5].url).toBe('https://upload.wikimedia.org/wikipedia/commons/f/f1/Oceanwavescrushing.ogg');
+    expect(AMBIENT_TRACKS[6].url).toBe('https://upload.wikimedia.org/wikipedia/commons/0/0a/20090610_0_ambience.ogg');
+    expect(AMBIENT_TRACKS[7].url).toBe('https://upload.wikimedia.org/wikipedia/commons/7/71/Audio_H%C3%B6rbild_Grillenzirpen_-_nachts_um_3_im_F%C3%B6hrenwald_M%C3%B6dling.ogg');
   });
 });

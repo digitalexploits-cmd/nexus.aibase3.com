@@ -98,7 +98,7 @@ export const OfficialCertificationsGallery = () => {
 
             {/* Image */}
             <div className="bg-[#050810] flex items-center justify-center px-4 py-4 md:px-8 md:py-6">
-              <img
+              <img decoding="async"
                 src={`/media/certifications/${active.file}`}
                 alt={`${active.title} — ${active.issuer} certificate`}
                 className="max-h-[65vh] w-auto object-contain"

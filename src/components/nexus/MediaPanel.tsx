@@ -211,7 +211,7 @@ export const HeroImage = ({
         <OverlayShell onClose={() => setOpen(false)} maxWidth="max-w-6xl">
           <PanelHeader eyebrow={eyebrow} label={label} meta={meta ?? "FIGURE"} />
           <div className="relative bg-[#05070a]">
-            <img
+            <img decoding="async"
               src={src}
               alt={alt}
               className={`block w-full max-h-[75vh] object-contain ${legibleFigure ? "technical-figure-legible" : ""}`}

@@ -67,7 +67,7 @@ export function EnvironmentDock() {
       </div>
       {expanded && <div className="mt-2 space-y-2">
         <div className="flex items-center gap-3"><Volume2 className="h-4 w-4 text-primary" aria-hidden="true" /><input className="ambient-volume flex-1 min-w-0" aria-label="Ambient volume" type="range" min="0" max="1" step="0.01" value={volume} onChange={e => { const value = Number(e.target.value); setVolume(value); if (audio.current) audio.current.volume = value; }} /></div>
-        <p className="text-[10px] leading-relaxed text-muted-foreground"><a className="underline" href={track.creditUrl} target="_blank" rel="noopener noreferrer">{track.name} — Kevin MacLeod</a> · <a className="underline" href={track.licenseUrl} target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Unchanged</p>
+        <p className="text-[10px] leading-relaxed text-muted-foreground"><a className="underline" href={track.creditUrl} target="_blank" rel="noopener noreferrer">{track.name} — {track.author}</a> · <a className="underline" href={track.licenseUrl} target="_blank" rel="noopener noreferrer">{track.license}</a> · Unchanged</p>
       </div>}
       {error && <p role="status" className="text-xs text-primary mt-2">{error}</p>}
     </aside>
