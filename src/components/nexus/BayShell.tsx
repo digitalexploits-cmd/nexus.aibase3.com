@@ -151,7 +151,7 @@ export const BayShell = ({
           ref={heroImgRef}
           src={heroImage}
           alt={heroAlt ?? `${bayMeta.title} workstation with monitors and a St. Louis window view`}
-          className={`bay-hero-img absolute inset-0 w-full h-full object-contain md:object-cover ${bayId === "operations" || bayId === "technical" ? "md:top-16 md:h-[calc(100%-4rem)]" : ""} transition-opacity duration-700 ease-out ${heroLoaded ? "opacity-100" : "opacity-0"}`}
+          className={`bay-hero-img absolute inset-0 w-full h-full object-contain md:object-cover ${bayId === "operations" || bayId === "technical" ? "md:top-16 md:h-[calc(100%-4rem)]" : ""} ${bayId === "operations" ? "md:object-top bay-hero-static" : ""} transition-opacity duration-700 ease-out ${heroLoaded ? "opacity-100" : "opacity-0"}`}
           draggable={false}
           loading="eager"
           decoding="async"

@@ -1488,3 +1488,6 @@ button, [role="button"], a, .panel {
   .claims-print-view tr, .claims-print-view article { break-inside: avoid; page-break-inside: avoid; }
   .claims-print-view a { white-space: normal !important; height: auto !important; }
 }
+
+/* Bay 04: keep the sign clear of the top menu on desktop — no zoom drift that pushes it upward. */
+.bay-hero-img.bay-hero-static { animation: none; transform: none; }

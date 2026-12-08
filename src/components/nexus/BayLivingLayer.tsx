@@ -46,7 +46,7 @@ const hash = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return
 export function BayLivingLayer({ bay, imgRef }: { bay: BayKey; imgRef: RefObject<HTMLImageElement> }) {
   const weather = useStLouisWeather();
   const [now, setNow] = useState(() => new Date());
-  const [search] = useState(() => window.location.search);
+  const search = typeof window !== 'undefined' ? window.location.search : '';
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = resolveBayScene(weather, now, search);
   const sceneRef = useRef<BayScene | null>(scene);
@@ -80,11 +80,11 @@ export function BayLivingLayer({ bay, imgRef }: { bay: BayKey; imgRef: RefObject
       const wet = sc.effect === 'rain' || sc.effect === 'storm';
       ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, iw, ih); ctx.clip();
       // 6. Time-of-day grading over the whole still.
-      const grade: Record<string, [string, number]> = { dawn: ['255,170,120', .12], day: ['255,255,255', 0], golden: ['255,170,70', .14], dusk: ['120,70,140', .22], night: ['8,14,32', .42] };
+      const grade: Record<string, [string, number]> = { dawn: ['255,170,120', .12], day: ['255,255,255', 0], golden: ['255,170,70', .14], dusk: ['120,70,140', .14], night: ['8,14,32', .26] };
       const [gc, ga] = grade[sc.phase]; if (ga) { ctx.fillStyle = `rgba(${gc},${ga})`; ctx.fillRect(ox, oy, iw, ih); }
       // Night rule: interiors mostly dark, outside lights dominate.
       const worker = currentLateWorker(Date.now(), night) === bay;
-      if (night) { ctx.fillStyle = 'rgba(2,4,10,.38)'; ctx.fillRect(ox, oy, iw, ih); ctx.clearRect(X(wx0), Y(wy0), X(wx1) - X(wx0), Y(wy1) - Y(wy0)); ctx.fillStyle = `rgba(8,14,32,.42)`; }
+      if (night) { ctx.fillStyle = 'rgba(2,4,10,.34)'; ctx.fillRect(ox, oy, iw, ih); ctx.clearRect(X(wx0), Y(wy0), X(wx1) - X(wx0), Y(wy1) - Y(wy0)); ctx.fillStyle = 'rgba(6,12,34,.5)'; ctx.fillRect(X(wx0), Y(wy0), X(wx1) - X(wx0), Y(wy1) - Y(wy0)); }
       // Passing clouds dim the interior.
       const cloudDim = sc.effect === 'clear' ? 0 : (.5 + .5 * Math.sin(t / 47)) * (sc.effect === 'clouds' ? .08 : .12);
       if (!night && cloudDim) { ctx.fillStyle = `rgba(10,14,24,${cloudDim})`; ctx.fillRect(ox, oy, iw, ih); }
