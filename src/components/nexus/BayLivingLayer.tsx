@@ -30,10 +30,11 @@ const GEO: Record<BayKey, Geo> = {
     river: { a: [.55, .6], b: [1, .76], secs: 900 }, riverboat: { a: [.5, .59], b: [.85, .63] },
     paths: [{ a: [.85, .64], b: [1, .66] }], trees: [[.86, .6, 1, .68]],
     monitors: [[.43, .62, .56, .7], [.6, .67, .64, .71]] },
-  capability: { window: [.3, .26, 1, .86], sky: .52, desk: [.4, .82],
-    roads: [{ a: [.55, .92], b: [.96, .8], secs: 40 }],
-    river: { a: [.3, .62], b: [1, .82], secs: 900 },
-    track: { c: [.67, .585], rx: .14, ry: .028 }, trees: [[.3, .68, .45, .74]] },
+  // Geometry matches the v5 still (three bridges, river bending south, distant oval).
+  capability: { window: [.27, .19, 1, .8], sky: .47, desk: [.4, .82],
+    roads: [{ a: [.44, .76], b: [.99, .53], secs: 40 }],
+    river: { a: [.28, .45], b: [1, .8], secs: 900 },
+    track: { c: [.77, .51], rx: .15, ry: .025 }, trees: [[.3, .62, .45, .7]] },
   operations: { window: [.25, .3, 1, .8], sky: .5, desk: [.7, .8],
     roads: [{ a: [.3, .84], b: [.62, .8], secs: 36 }, { a: [.5, .72], b: [1, .62], secs: 45 }],
     river: { a: [.27, .58], b: [.42, .92], secs: 900 }, trees: [[.85, .66, 1, .72]],
@@ -62,18 +63,23 @@ export function BayLivingLayer({ bay, imgRef }: { bay: BayKey; imgRef: RefObject
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const X = (x: number) => ox + x * iw, Y = (y: number) => oy + y * ih;
     function layout() {
-      const img = imgRef.current; if (!el || !ctx) return;
+      if (!el || !ctx) return;
       const r = el.getBoundingClientRect(); W = r.width; H = r.height;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       el.width = Math.round(W * dpr); el.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // Map onto the image's rendered box (object-cover on desktop, object-contain on mobile).
+      mapBox();
+    }
+    // Map onto the image's rendered box (object-cover on desktop, object-contain on mobile); re-run each frame because the hero can move without resizing.
+    function mapBox() {
+      const img = imgRef.current; if (!el) return; const r = el.getBoundingClientRect();
       const ir = img?.getBoundingClientRect() ?? r; const fit = img ? getComputedStyle(img).objectFit : 'cover';
-      const s = fit === 'contain' ? Math.min(ir.width / 16, ir.height / 9) : Math.max(ir.width / 16, ir.height / 9);
-      iw = 16 * s; ih = 9 * s; ox = ir.left - r.left + (ir.width - iw) / 2; oy = ir.top - r.top + (ir.height - ih) / 2;
+      const ar = img && img.naturalWidth ? img.naturalWidth / img.naturalHeight : 16 / 9;
+      const s = fit === 'contain' ? Math.min(ir.width / ar, ir.height) : Math.max(ir.width / ar, ir.height);
+      iw = ar * s; ih = s; ox = ir.left - r.left + (ir.width - iw) / 2; oy = ir.top - r.top + (ir.height - ih) / 2;
     }
     function draw(t: number) {
       const sc = sceneRef.current; if (!sc || !ctx) return;
-      ctx.clearRect(0, 0, W, H);
+      ctx.clearRect(0, 0, W, H); mapBox();
       const cap = bayElementLimit(window.innerWidth);
       const night = sc.phase === 'night', dark = night || sc.phase === 'dusk';
       const [wx0, wy0, wx1, wy1] = g.window;
@@ -84,7 +90,7 @@ export function BayLivingLayer({ bay, imgRef }: { bay: BayKey; imgRef: RefObject
       const [gc, ga] = grade[sc.phase]; if (ga) { ctx.fillStyle = `rgba(${gc},${ga})`; ctx.fillRect(ox, oy, iw, ih); }
       // Night rule: interiors mostly dark, outside lights dominate.
       const worker = currentLateWorker(Date.now(), night) === bay;
-      if (night) { ctx.fillStyle = 'rgba(2,4,10,.34)'; ctx.fillRect(ox, oy, iw, ih); ctx.clearRect(X(wx0), Y(wy0), X(wx1) - X(wx0), Y(wy1) - Y(wy0)); ctx.fillStyle = 'rgba(6,12,34,.5)'; ctx.fillRect(X(wx0), Y(wy0), X(wx1) - X(wx0), Y(wy1) - Y(wy0)); }
+      if (night) { ctx.fillStyle = worker ? 'rgba(2,4,10,.22)' : 'rgba(2,4,10,.72)'; ctx.fillRect(ox, oy, iw, ih); ctx.clearRect(X(wx0), Y(wy0), X(wx1) - X(wx0), Y(wy1) - Y(wy0)); ctx.fillStyle = 'rgba(6,12,34,.55)'; ctx.fillRect(X(wx0), Y(wy0), X(wx1) - X(wx0), Y(wy1) - Y(wy0)); }
       // Passing clouds dim the interior.
       const cloudDim = sc.effect === 'clear' ? 0 : (.5 + .5 * Math.sin(t / 47)) * (sc.effect === 'clouds' ? .08 : .12);
       if (!night && cloudDim) { ctx.fillStyle = `rgba(10,14,24,${cloudDim})`; ctx.fillRect(ox, oy, iw, ih); }
@@ -93,11 +99,13 @@ export function BayLivingLayer({ bay, imgRef }: { bay: BayKey; imgRef: RefObject
       if (night && sc.effect === 'clear') {
         ctx.fillStyle = 'rgba(235,240,255,.7)';
         for (let i = 0; i < 30 * cap; i++) { const tw = .4 + .6 * Math.abs(Math.sin(t * .7 + i)); ctx.globalAlpha = tw * .7; ctx.fillRect(X(wx0 + hash(i) * (wx1 - wx0)), Y(wy0 + hash(i + 50) * (g.sky - wy0) * .8), 1.2, 1.2); }
-        ctx.globalAlpha = 1; const mx = X(wx0 + (wx1 - wx0) * .82), my = Y(wy0 + .06), mr = ih * .018;
+        ctx.globalAlpha = 1;
+        const lit = (1 - Math.cos(sc.moon * Math.PI * 2)) / 2;
+        if (lit > .12) { const mx = X(wx0 + (wx1 - wx0) * .82), my = Y(wy0 + .06), mr = ih * .018;
         ctx.fillStyle = 'rgba(240,240,225,.85)'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
         // Shadow disc slides across to approximate the lunar phase (waxing lit on the right).
         const off = sc.moon < .5 ? -2 * mr * (sc.moon / .5) : 2 * mr * (1 - (sc.moon - .5) / .5);
-        ctx.fillStyle = 'rgba(8,14,32,.92)'; ctx.beginPath(); ctx.arc(mx + off, my, mr * 1.02, 0, Math.PI * 2); ctx.fill();
+        if (lit < .97) { ctx.fillStyle = 'rgba(14,20,40,.95)'; ctx.beginPath(); ctx.arc(mx + off, my, mr * 1.02, 0, Math.PI * 2); ctx.fill(); } }
       }
       // 8. Clouds drifting with the live wind + cloud shadows on the land.
       const drift = sc.windToward * (0.002 + sc.windMph * 0.0004);
@@ -105,8 +113,6 @@ export function BayLivingLayer({ bay, imgRef }: { bay: BayKey; imgRef: RefObject
       ctx.filter = 'blur(14px)';
       for (let i = 0; i < nClouds; i++) {
         const x = (((hash(i + 9) + t * drift / 10) % 1.4) + 1.4) % 1.4 - .2;
-        ctx.fillStyle = dark ? 'rgba(60,70,95,.35)' : 'rgba(255,255,255,.22)';
-        ctx.beginPath(); ctx.ellipse(X(wx0 + x * (wx1 - wx0)), Y(wy0 + .04 + hash(i) * (g.sky - wy0) * .5), iw * .09, ih * .025, 0, 0, Math.PI * 2); ctx.fill();
         if (!night) { ctx.fillStyle = 'rgba(0,10,20,.10)'; ctx.beginPath(); ctx.ellipse(X(wx0 + (x + .05) * (wx1 - wx0)), Y(g.sky + .12 + hash(i) * .1), iw * .08, ih * .02, 0, 0, Math.PI * 2); ctx.fill(); }
       }
       ctx.filter = 'none';

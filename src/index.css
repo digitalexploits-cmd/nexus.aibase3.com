@@ -1491,3 +1491,6 @@ button, [role="button"], a, .panel {
 
 /* Bay 04: keep the sign clear of the top menu on desktop — no zoom drift that pushes it upward. */
 .bay-hero-img.bay-hero-static { animation: none; transform: none; }
+
+/* The canvas living layer now draws bay sky life; the old CSS cloud puffs painted a white haze over bay signage. */
+.bay-hero-clouds { display: none !important; }

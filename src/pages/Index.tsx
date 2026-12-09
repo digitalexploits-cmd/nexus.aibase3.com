@@ -15,7 +15,7 @@ import { prefersReducedMotion } from "@/lib/audio";
 import bay04Hero from "@/assets/bay-04-operations-center-hero-v4.jpg.asset.json";
 import bay01Hero from "@/assets/bay-01-mission-brief-hero-v2.jpg.asset.json";
 import bay02Hero from "@/assets/bay-02-technical-brief-hero-v2.jpg.asset.json";
-import bay03Hero from "@/assets/bay-03-capability-brief-hero-v2.jpg.asset.json";
+import bay03Hero from "@/assets/bay-03-capability-brief-hero-v5.jpg.asset.json";
 
 const HERO_IMAGES: Record<BayId, string> = {
   mission: bay01Hero.url,

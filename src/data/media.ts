@@ -93,7 +93,7 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   img("hero-rotunda",      "Rotunda · Panoramic Hero",         "Bay Heroes", "/__l5e/assets-v1/681bea02-2f61-49a6-be5c-26fa9e58d577/rotunda-hero.png"),
   img("hero-mission",      "Mission Bay · N/NE Sightline",     "Bay Heroes", "/__l5e/assets-v1/8baa2490-27ff-4fd7-af23-e25dcfe2ba2b/bay-01-mission-brief-hero-v2.jpg"),
   img("hero-technical",    "Technical Bay · E Sightline",      "Bay Heroes", "/__l5e/assets-v1/6bf3d71f-952c-4ab5-a946-11b3923902c0/bay-02-technical-brief-hero-v2.jpg"),
-  img("hero-capability",   "Capability Bay · SE Sightline",    "Bay Heroes", "/__l5e/assets-v1/74713042-22fa-4af4-9488-825546b4c035/bay-03-capability-brief-hero-v2.jpg"),
+  img("hero-capability",   "Capability Bay · SE Sightline",    "Bay Heroes", "/__l5e/assets-v1/43c4956e-a212-4cad-b399-9053642cc0a4/bay-03-capability-brief-hero-v5.jpg"),
   img("hero-operations",   "Operations Bay · SW Sightline",    "Bay Heroes", "/__l5e/assets-v1/7cade48a-1cfc-4592-ac06-770f86c61203/bay-04-operations-center-hero-v4.jpg"),
   img("hero-vault",        "Evidence Vault · Landing",         "Bay Heroes", "/media/vault-landing.jpg"),
 
