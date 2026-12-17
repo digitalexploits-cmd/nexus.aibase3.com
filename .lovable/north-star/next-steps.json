@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "run_id": "01a28594-ea26-783b-af17-7403776b389a",
+  "refreshed_at": "2026-12-17T19:59:10.845343846Z",
+  "nudged_at": "2026-12-17T19:30:28.366Z",
+  "period": "December 10 to December 17, 2026",
+  "window": {
+    "from": "2026-12-10",
+    "to": "2026-12-17",
+    "visits": 32
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "send-briefing-requests-from-site",
+      "lane": "required",
+      "title": "Send briefing requests from the site itself",
+      "status": "open",
+      "problem": "Visitors can't send a briefing request without their own mail app",
+      "cause": "Pressing \"REQUEST BRIEFING\" only opens a draft in the visitor's mail app, so nothing reaches you unless they find it and press send there.",
+      "kind": "feature",
+      "source": "code",
+      "target": {
+        "metric": "Visitors who submit a briefing or access request each month",
+        "window_days": 30
+      },
+      "cta": "Send requests from the site",
+      "change": "Save each request on submit and email it to you, so visitors finish on the page and you see it.",
+      "message": "Make the \"REQUEST BRIEFING\" form send the request from the site instead of opening the visitor's mail app: save each request (name, email, organization, audience, context) and email it to me, then show the thank-you screen only once it is saved. Right now nothing reaches me unless the visitor sends the mail draft themselves. Ask me which address should receive the requests. This is step send-briefing-requests-from-site in .lovable/north-star/next-steps.json.",
+      "context": "The briefing form in the Contact section validates the fields, then sets window.location to a mailto link and shows \"CHANNEL OPENED\" after 350 ms whether or not anything was sent; nothing is saved and nothing counts a request. Every \"Request access\" button in the Evidence Vault leads to this same form. 32 visits in the 7 days to 2026-12-17, none looked automated; too few to read where visits stop. Use Lovable Cloud to save requests, and Lovable's built-in email to notify the founder. Once requests are saved, they count the monthly requests on their own: no separate counting step."
+    },
+    {
+      "id": "name-requested-document-in-form",
+      "lane": "polish",
+      "title": "Fill in the requested document on the request form",
+      "status": "open",
+      "problem": "Visitors asking for a vault document can't say which one in one tap",
+      "cause": "Each \"Request access\" button in the Evidence Vault opens the blank briefing form, so visitors must retype which document they wanted.",
+      "kind": "change",
+      "source": "code",
+      "target": {
+        "metric": "Visitors who submit a briefing or access request each month",
+        "window_days": 30
+      },
+      "cta": "Name the document asked for",
+      "change": "Put the document's title in the context box, so the request names it before visitors type.",
+      "message": "When a visitor presses \"Request access\" or \"Request Brief\" on a document in the Evidence Vault, open the briefing form with that document's title already written in the context box, so the request says which document they want. Today the button opens a blank form. This is step name-requested-document-in-form in .lovable/north-star/next-steps.json.",
+      "context": "Seven of the eight Evidence Vault cards have no link and point their button to the #contact section, which shows the generic briefing form with no record of the card. 32 visits in the 7 days to 2026-12-17, none looked automated. Do it after send-briefing-requests-from-site so the document title is saved with the request."
+    },
+    {
+      "id": "share-site-with-investors-partners",
+      "lane": "reach",
+      "title": "Send the site to investors and partners you know",
+      "status": "open",
+      "problem": "Few investors, reviewers or partners reach the site yet",
+      "cause": "The site has no regular way of reaching the investors, reviewers and partners it was built for.",
+      "kind": "change",
+      "source": "growth",
+      "cta": "Send the site to 10 contacts",
+      "change": "Email it with a line on what to open first, so they arrive with a reason to ask for a briefing.",
+      "message": "Help me write a short personal note I can send with the site's link to ten investors, reviewers or potential pilot partners I already know, pointing them to the evidence and the briefing request. Ask me who they are and what each cares about. This is step share-site-with-investors-partners in .lovable/north-star/next-steps.json.",
+      "context": "32 visits in the 7 days to 2026-12-17, none looked automated: 21 with no referring site, 7 from Facebook, 4 moving within the site's own domain. The site is live for everyone on its custom domain. No marketing plan is saved for this project. Do this after send-briefing-requests-from-site so the requests these visitors send arrive."
+    },
+    {
+      "id": "confirm-requests-by-email",
+      "lane": "polish",
+      "title": "Email visitors a confirmation of their request",
+      "status": "open",
+      "problem": "Visitors who ask for a briefing get no written confirmation",
+      "cause": "After a request the site only shows a thank-you screen, so visitors have nothing in their inbox saying it was received.",
+      "kind": "feature",
+      "source": "connector-picks",
+      "connector": "resend",
+      "cta": "Confirm requests by email",
+      "change": "Repeat their request and the two-business-day reply time, so visitors know it arrived.",
+      "message": "Connect Resend and email visitors a confirmation when they submit a briefing or access request. Repeat what they asked for and say we reply within 2 business days, as the form promises. This is step confirm-requests-by-email in .lovable/north-star/next-steps.json.",
+      "context": "Depends on send-briefing-requests-from-site: requests must be sent from the site before a confirmation can go out. The form promises \"Response typically within 2 business days\". 32 visits in the 7 days to 2026-12-17, none looked automated."
+    }
+  ]
+}
