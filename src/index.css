@@ -161,6 +161,9 @@
   .environment-info-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 100%; }
   .environment-game { width: 280px; max-width: 100%; padding: 7px 12px; border-color: hsl(var(--primary) / .55); font-size: 11px; line-height: 1.4; }
   .environment-weather { width: 280px; max-width: 100%; padding: 8px 12px; }
+  /* Both info boxes keep every character visible at any width: text wraps inside the box instead of running past it. */
+  .environment-weather, .environment-game { min-width: 0; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; }
+  .environment-weather > div { flex-wrap: wrap; }
   .environment-audio-compact { display: flex; align-items: center; }
   .environment-audio-panel { width: 340px; max-width: 100%; padding: 12px; max-height: calc(100dvh - 180px); overflow-y: auto; }
   .ambient-track-list { max-height: 144px; overflow-y: auto; }
@@ -185,7 +188,8 @@
   .living-stadium .living-window { inset: 0 0 25%; }
   .living-lights { position: absolute; inset: 0; mix-blend-mode: screen; }
   .living-rotunda .living-lights { background: radial-gradient(ellipse at 14% 45%, hsl(var(--primary) / .28), transparent 22%), radial-gradient(ellipse at 86% 45%, hsl(var(--primary) / .28), transparent 22%), radial-gradient(ellipse at 50% 82%, hsl(var(--primary) / .1), transparent 35%); }
-  .living-office .living-lights { background: radial-gradient(ellipse at 16% 45%, hsl(var(--primary) / .28), transparent 30%), radial-gradient(ellipse at 48% 72%, hsl(var(--primary) / .18), transparent 22%); }
+  /* Office: desk glow only; no glow is drawn at the left edge, where the still has no lamp. */
+  .living-office .living-lights { background: radial-gradient(ellipse at 48% 72%, hsl(var(--primary) / .18), transparent 22%); }
   .living-stadium .living-lights { background: radial-gradient(ellipse at 18% 60%, hsl(var(--environment-pale) / .42), transparent 15%), radial-gradient(ellipse at 82% 60%, hsl(var(--environment-pale) / .42), transparent 15%), radial-gradient(ellipse at 50% 75%, hsl(var(--environment-pale) / .12), transparent 32%); }
   /* ?weather=clear-night preview only: unmistakable night grading plus warm interior light. */
   .living-preview-night .living-grade { background: linear-gradient(to bottom, hsl(var(--environment-night) / .88) 0%, hsl(var(--environment-night) / .72) 45%, hsl(var(--environment-night) / .58) 100%); mix-blend-mode: multiply; }

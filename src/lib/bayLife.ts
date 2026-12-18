@@ -68,7 +68,7 @@ export function currentLateWorker(now: number, night: boolean) { lateWorker = st
 export type BayScene = {
   phase: BayPhase; effect: LivingEffect; season: Season; sun: number; goldenMinute: boolean;
   moon: number; july4: boolean; raceDay: boolean; windMph: number; windToward: number;
-  clock: string; morning: boolean;
+  morning: boolean;
 };
 
 /**
@@ -94,7 +94,6 @@ export function resolveBayScene(weather: StLouisWeather | null, date: Date, sear
     raceDay: isRaceDay(c.iso), windMph: weather?.windMph ?? 6,
     // Screen-space drift: wind from the west (270°) pushes things to the right.
     windToward: Math.sin(((from + 180) % 360) * Math.PI / 180) >= 0 ? 1 : -1,
-    clock: `${String(Math.floor(c.minutes / 60) % 12 || 12)}:${String(Math.floor(c.minutes % 60)).padStart(2, '0')}`,
     morning: c.minutes >= 360 && c.minutes < 660,
   };
 }

@@ -194,8 +194,8 @@ export function BayLivingLayer({ bay, imgRef }: { bay: BayKey; imgRef: RefObject
       if (worker) { const [dx, dy] = g.desk; const gr = ctx.createRadialGradient(X(dx), Y(dy), 0, X(dx), Y(dy), iw * .25); gr.addColorStop(0, 'rgba(255,220,160,.28)'); gr.addColorStop(1, 'rgba(255,220,160,0)'); ctx.fillStyle = gr; ctx.fillRect(ox, oy, iw, ih); ctx.fillStyle = 'rgba(10,10,16,.85)'; ctx.beginPath(); ctx.arc(X(dx), Y(dy - .06), ih * .012, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(X(dx) - ih * .014, Y(dy - .048), ih * .028, ih * .05); }
       // 4. Occasional silhouette crossing inside the bay.
       if (!night && t % 360 < 14) { const u = (t % 360) / 14; ctx.fillStyle = 'rgba(8,8,12,.55)'; const x = X(.05 + u * .9), y = Y(.66); ctx.beginPath(); ctx.arc(x, y - ih * .1, ih * .018, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(x - ih * .02, y - ih * .08, ih * .04, ih * .16); }
-      // 17. Bay 01 desk clock (real St. Louis time) + morning coffee steam.
-      if (bay === 'mission') { ctx.font = `${Math.max(8, ih * .016)}px ui-monospace, monospace`; ctx.fillStyle = dark && !worker ? 'rgba(120,200,255,.55)' : 'rgba(120,200,255,.9)'; ctx.fillText(sc.clock, X(.585), Y(.775));
+      // 17. Bay 01 morning coffee steam. No time text is drawn on the still: the clock lives in the weather widget only.
+      if (bay === 'mission') {
         if (sc.morning) { ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let k = 0; k < 12; k++) { const y = Y(.76) - k * ih * .004; const x = X(.44) + Math.sin(t * 1.5 + k * .6) * 2; if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); } }
       ctx.restore();
     }
