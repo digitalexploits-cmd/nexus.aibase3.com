@@ -1,16 +1,18 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EnvironmentDock } from './EnvironmentDock';
+import { MemoryRouter } from 'react-router-dom';
 import { AMBIENT_TRACKS, nextTrackIndex } from '@/data/ambientTracks';
 
 vi.mock('@/services/stLouisWeather', () => ({ useStLouisWeather: () => null, stLouisTime: () => '09:35:00 PM' }));
+vi.mock('@/services/cardinalsSchedule', () => ({ useCardinalsHomeGames: () => [], gameBoxText: () => null }));
 afterEach(() => vi.unstubAllGlobals());
 describe('manual ambient audio', () => {
   it('never constructs audio until Play, and paused track switching does not load', async () => {
     const player = { src: '', preload: '', loop: false, volume: 0, play: vi.fn().mockResolvedValue(undefined), pause: vi.fn() };
     const AudioMock = vi.fn(function () { return player; });
     vi.stubGlobal('Audio', AudioMock);
-    render(<EnvironmentDock />);
+    render(<MemoryRouter><EnvironmentDock /></MemoryRouter>);
     expect(AudioMock).not.toHaveBeenCalled();
     expect(screen.queryByLabelText('Play ambient audio')).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Open audio player'));
@@ -29,7 +31,7 @@ describe('manual ambient audio', () => {
   it('keeps playback running when collapsed and can pause without reopening', async () => {
     const player = { src: '', preload: '', loop: false, volume: 0, play: vi.fn().mockResolvedValue(undefined), pause: vi.fn() };
     vi.stubGlobal('Audio', vi.fn(function () { return player; }));
-    render(<EnvironmentDock />);
+    render(<MemoryRouter><EnvironmentDock /></MemoryRouter>);
     fireEvent.click(screen.getByLabelText('Open audio player'));
     fireEvent.click(screen.getByLabelText('Play ambient audio'));
     await waitFor(() => expect(screen.getByLabelText('Pause ambient audio')).toBeInTheDocument());
@@ -43,7 +45,7 @@ describe('manual ambient audio', () => {
   it('selects any of the eight tracks without loading audio while paused', () => {
     const AudioMock = vi.fn();
     vi.stubGlobal('Audio', AudioMock);
-    render(<EnvironmentDock />);
+    render(<MemoryRouter><EnvironmentDock /></MemoryRouter>);
     fireEvent.click(screen.getByLabelText('Open audio player'));
     for (const track of AMBIENT_TRACKS) {
       const choice = screen.getByRole('button', { name: track.name });

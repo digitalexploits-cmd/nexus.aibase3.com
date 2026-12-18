@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Rotunda } from "@/components/nexus/Rotunda";
 import { BayShell } from "@/components/nexus/BayShell";
 import { EvidenceVault } from "@/components/nexus/EvidenceVault";
@@ -90,6 +91,7 @@ const hashToView = (h: string): View => {
 const bayLabel = (id: BayId) => BAYS.find((b) => b.id === id)?.title ?? id.toUpperCase();
 
 const Index = () => {
+  const navigate = useNavigate();
   const [view, setView] = useState<View>(() => hashToView(window.location.hash));
   const [vaultOpen, setVaultOpen] = useState(false);
   const [ledgerOpen, setLedgerOpen] = useState(false);
@@ -128,13 +130,13 @@ const Index = () => {
     if (window.location.hash !== targetHash) {
       if (targetHash === "") {
         const url = window.location.pathname + window.location.search;
-        window.history.pushState(null, "", url);
+        navigate(url);
       } else {
         window.location.hash = targetHash;
       }
     }
     window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
+  }, [navigate]);
 
   // 6.5-second controlled sequence:
   // 0.0–1.2 camera motion · 1.2–2.0 mechanical seal + hidden swap

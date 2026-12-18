@@ -3,8 +3,8 @@ import { useSyncExternalStore } from 'react';
 /**
  * Real St. Louis Cardinals home games at Busch Stadium, from the free public MLB Stats API (no key):
  * the week's schedule (with linescore) plus the live feed of the game around now, refreshed about once a minute.
- * The rotunda's stadium and scoreboard show only what the feed reports. Any failed or incomplete response leaves
- * the stadium on the normal city cycle with a dark scoreboard; nothing is ever filled in.
+ * The rotunda's stadium and compact game box show only what the feed reports. Any failed or incomplete response
+ * leaves the stadium on the normal city cycle with no game box; nothing is ever filled in.
  */
 export const CARDINALS_TEAM_ID = 138;
 export const GAME_LEAD_MINUTES = 60, GAME_TAIL_MINUTES = 60, GAME_ESTIMATED_MINUTES = 210, STADIUM_RAMP_MINUTES = 10;
@@ -39,6 +39,11 @@ export function cardinalsScheduleUrl(now: Date) {
   const day = 24 * 60 * 60 * 1000;
   return `https://statsapi.mlb.com/api/v1/schedule?sportId=1&teamId=${CARDINALS_TEAM_ID}&startDate=${chicagoDate(new Date(now.getTime() - day))}&endDate=${chicagoDate(new Date(now.getTime() + 6 * day))}&hydrate=linescore,team`;
 }
+/** Search beyond this week so the next published home game can be shown, including offseason. */
+export function nextHomeScheduleUrl(now: Date) {
+  const day = 86400000;
+  return `https://statsapi.mlb.com/api/v1/schedule?sportId=1&teamId=${CARDINALS_TEAM_ID}&startDate=${chicagoDate(new Date(now.getTime() + 7 * day))}&endDate=${chicagoDate(new Date(now.getTime() + 370 * day))}&hydrate=linescore,team`;
+}
 /** Live feed trimmed to the few fields the scoreboard needs (the full feed is far larger). */
 export const liveFeedUrl = (pk: number) => `https://statsapi.mlb.com/api/v1.1/game/${pk}/feed/live?fields=gamePk,gameData,status,abstractGameState,detailedState,teams,away,home,abbreviation,id,gameInfo,firstPitch,gameDurationMinutes,liveData,linescore,currentInning,isTopInning,inningState,outs,runs`;
 
@@ -57,7 +62,8 @@ export function parseHomeGames(data: unknown, fetchedAtMs: number): HomeGame[] {
   const games: HomeGame[] = [];
   for (const d of dates) for (const g of Array.isArray(d?.games) ? d.games : []) {
     const home = g?.teams?.home, opponent = g?.teams?.away?.team?.abbreviation, firstPitchMs = Date.parse(g?.gameDate), pk = num(g?.gamePk);
-    const isHome = home?.team?.id === CARDINALS_TEAM_ID && home?.isHome !== false;
+    const isHome = home?.team?.id === CARDINALS_TEAM_ID && home?.isHome !== false
+      && (!g?.venue?.name || g.venue.name === 'Busch Stadium');
     if (!isHome || pk == null || !Number.isFinite(firstPitchMs) || typeof opponent !== 'string' || !opponent
       || g?.status?.startTimeTBD === true || INACTIVE_STATES.test(String(g?.status?.detailedState ?? ''))) continue;
     const state = gameState(g?.status?.abstractGameState);
@@ -124,8 +130,23 @@ export function scoreboardLines(game: HomeGame): [string, string] | null {
     const half = game.inningState === 'Top' ? 'TOP' : game.inningState === 'Bottom' ? 'BOT' : game.inningState === 'Middle' ? 'MID' : game.inningState === 'End' ? 'END' : null;
     if (half) return [scoreLine, half === 'TOP' || half === 'BOT' ? `${half} ${game.inning}${game.outs != null ? `, ${game.outs} OUT` : ''}` : `${half} ${game.inning}`];
   }
+  if (game.state === 'live') return null;
   const time = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' }).format(new Date(game.firstPitchMs));
   return [`STL vs ${game.opponent}`, time];
+}
+
+/** Today's game remains informative outside the stadium lighting window; a late live game wins after midnight. */
+export function gameBoxText(games: readonly HomeGame[], nowMs: number): string | null {
+  const today = chicagoDate(new Date(nowMs));
+  const ordered = [...games].sort((a, b) => a.firstPitchMs - b.firstPitchMs);
+  const current = ordered.find(g => g.state === 'live' && nowMs <= gameEndMs(g) + GAME_TAIL_MINUTES * MIN)
+    ?? ordered.find(g => g.day === today && g.state === 'pre')
+    ?? [...ordered].reverse().find(g => g.day === today && g.state === 'final');
+  if (current) return scoreboardLines(current)?.join(' · ') ?? null;
+  const next = ordered.find(g => g.firstPitchMs > nowMs && g.state === 'pre');
+  if (!next) return null;
+  const date = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' }).format(new Date(next.firstPitchMs)).toUpperCase();
+  return `NEXT HOME · vs ${next.opponent} · ${date}`;
 }
 
 /** `?game=HH:MM` previews the stadium lighting for a first pitch at that St. Louis time (minutes-after-midnight axis). The scoreboard stays dark: it shows real games only. */
@@ -147,7 +168,12 @@ export async function refreshCardinalsSchedule() {
   let next = NONE;
   try {
     const now = Date.now();
-    const games = parseHomeGames(await getJson(cardinalsScheduleUrl(new Date(now))), now);
+    let games = parseHomeGames(await getJson(cardinalsScheduleUrl(new Date(now))), now);
+    if (!games.some(g => g.state === 'pre' && g.firstPitchMs > now)) {
+      const future = parseHomeGames(await getJson(nextHomeScheduleUrl(new Date(now))), now)
+        .filter(g => g.state === 'pre' && g.firstPitchMs > now).sort((a, b) => a.firstPitchMs - b.firstPitchMs)[0];
+      if (future) games = [...games, future];
+    }
     // The live feed is read only for a game around now; if it cannot be read, nothing is shown at all.
     const around = (g: HomeGame) => now >= g.firstPitchMs - GAME_LEAD_MINUTES * MIN && now <= g.firstPitchMs + 9 * 60 * MIN;
     const merged = await Promise.all(games.map(async g => {

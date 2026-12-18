@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyLiveFeed, cardinalsScheduleUrl, liveFeedUrl, parseHomeGames, previewGameWindow, scoreboardGame, scoreboardLines, stadiumActivity, stadiumWindows } from './cardinalsSchedule';
+import { applyLiveFeed, cardinalsScheduleUrl, gameBoxText, nextHomeScheduleUrl, liveFeedUrl, parseHomeGames, previewGameWindow, scoreboardGame, scoreboardLines, stadiumActivity, stadiumWindows } from './cardinalsSchedule';
 
 type Opts = { pk?: number; homeId?: number; state?: string; detailed?: string; tbd?: boolean; opp?: string | null; linescore?: unknown };
 const game = (gameDate: string, officialDate: string, o: Opts = {}) => ({
@@ -31,6 +31,7 @@ describe('Busch Stadium game days', () => {
   });
   it('counts home games only', () => {
     expect(parseHomeGames(feed(game('2026-06-01T23:45:00Z', '2026-06-01', { homeId: 112 })), fetched)).toEqual([]);
+    expect(parseHomeGames(feed({ ...game('2026-06-01T23:45:00Z', '2026-06-01'), venue: { name: 'Spring training park' } }), fetched)).toEqual([]);
   });
   it('ignores postponed, cancelled and time-TBD games, and games without a named opponent', () => {
     expect(parseHomeGames(feed(
@@ -96,7 +97,7 @@ describe('Busch Stadium scoreboard', () => {
   });
   it('never shows a score the feed did not give', () => {
     const [live] = parseHomeGames(feed(game('2026-06-01T23:45:00Z', '2026-06-01', { state: 'Live' })), fetched);
-    expect(scoreboardLines(live)).toEqual(['STL vs CHC', '6:45 PM']);
+    expect(scoreboardLines(live)).toBeNull();
     const [done] = parseHomeGames(feed(game('2026-06-01T23:45:00Z', '2026-06-01', { state: 'Final' })), fetched);
     expect(scoreboardLines(done)).toBeNull();
   });
@@ -114,5 +115,27 @@ describe('Busch Stadium scoreboard', () => {
     expect(scoreboardGame(parseHomeGames(feed(g1('Final'), g2('Preview')), at), at)?.pk).toBe(2);
     expect(scoreboardGame(parseHomeGames(feed(g1('Final'), g2('Live')), at), at)?.pk).toBe(2);
     expect(scoreboardGame(parseHomeGames(feed(g1('Final'), g2('Final')), at), at)?.pk).toBe(2);
+  });
+});
+
+describe('Compact Cardinals game box', () => {
+  it('shows today before the stadium lighting window opens', () => {
+    expect(gameBoxText(parseHomeGames(feed(game('2026-06-01T23:15:00Z', '2026-06-01')), fetched), fetched)).toBe('STL vs CHC · 6:15 PM');
+  });
+  it('shows the real live score and inning', () => {
+    expect(gameBoxText(parseHomeGames(feed(game('2026-06-01T23:15:00Z', '2026-06-01', { state: 'Live', linescore: ls(5, 3, 7, 'Bottom', 2) })), fetched), fetched)).toBe('STL 5 — CHC 3 · BOT 7, 2 OUT');
+  });
+  it('keeps today’s final score after the lights turn off', () => {
+    const at = ms('2026-06-02T04:30:00Z');
+    expect(gameBoxText(parseHomeGames(feed(game('2026-06-01T18:15:00Z', '2026-06-01', { state: 'Final', linescore: ls(5, 3, 9, 'Bottom', 3) })), at), at)).toBe('FINAL · STL 5 — CHC 3');
+  });
+  it('shows the next home game on a non-game day and hides when none is supplied', () => {
+    expect(gameBoxText(parseHomeGames(feed(game('2026-06-03T23:15:00Z', '2026-06-03')), fetched), fetched)).toBe('NEXT HOME · vs CHC · JUN 3');
+    expect(gameBoxText([], fetched)).toBeNull();
+  });
+  it('searches beyond the current week across the offseason', () => {
+    const url = new URL(nextHomeScheduleUrl(new Date('2026-12-18T18:00:00Z')));
+    expect(url.searchParams.get('startDate')).toBe('2026-12-25');
+    expect(url.searchParams.get('endDate')).toBe('2027-12-23');
   });
 });
