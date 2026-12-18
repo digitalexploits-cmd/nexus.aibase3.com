@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useStLouisWeather } from '@/services/stLouisWeather';
 import { applyWeatherPreview, chicagoMinutes, forcedWeatherPreview, livingParticleLimit, solarMinutes, usesNightGrading, livingState } from '@/lib/livingEnvironment';
 import { cityLightAlpha, cityLightLevels, exteriorNight, parseTimePreview } from '@/lib/cityLights';
-import { previewGameWindow, stadiumActivity, useCardinalsHomeGames } from '@/services/cardinalsSchedule';
+import { previewGameWindow, stadiumActivity, stadiumWindows, useCardinalsHomeGames } from '@/services/cardinalsSchedule';
 import { CITY_LIGHT_SPACE, type CityLight } from '@/data/rotundaCityLights';
 
 type Scene = 'rotunda' | 'office' | 'stadium';
@@ -12,12 +12,11 @@ const SKY_CLOUDS = Array.from({ length: 16 }, (_, i) => ({ x: (i * .618) % 1, ba
 /** exteriorMask: alpha image of everything seen through the glass; it carries the full-exterior night grade and clips cityLights. */
 const LIGHT_TINTS = ['255,214,150', '226,236,255', '255,186,110'];
 const LIGHT_SCALE = 1.5;
-// Busch Stadium in the 1376x768 rotunda still: bowl glow ellipses [cx, cy, rx, ry], floodlight banks on the roof rim, scoreboard panel.
+// Busch Stadium in the 1376x768 rotunda still: bowl glow ellipses [cx, cy, rx, ry], floodlight banks on the roof rim.
 const STADIUM_BOWL = [[92, 418, 66, 20], [206, 424, 38, 18], [381, 431, 36, 17]];
 // Seating areas [x, y, w, h] shown floodlit at night by revealing the daylight still through the night grade.
 const STADIUM_SEATS = [[30, 398, 118, 36], [172, 405, 68, 30], [348, 414, 68, 34]];
 const STADIUM_FLOODS = [[40, 401], [58, 401], [77, 401], [96, 401], [115, 401], [134, 402], [180, 409], [199, 410], [218, 410], [235, 411], [356, 418], [374, 418], [392, 419], [408, 419]];
-const STADIUM_BOARD = [358, 399, 28, 15];
 export function LivingEnvironment({ scene, skyMask, exteriorMask, cityLights, still }: { scene: Scene; skyMask?: string; exteriorMask?: string; cityLights?: CityLight[]; still?: string }) {
   const weather = useStLouisWeather();
   const [clock, setClock] = useState(() => new Date());
@@ -67,7 +66,7 @@ export function LivingEnvironment({ scene, skyMask, exteriorMask, cityLights, st
       // Game day: real Cardinals home games (or a ?game= preview) light the stadium on top of the city cycle.
       const preview = gamePreview != null ? [previewGameWindow(gamePreview)] : null;
       const live = preview ? Math.max(stadiumActivity(minutes, preview), stadiumActivity(minutes + 1440, preview))
-        : timePreview == null && !forcedPhase ? stadiumActivity(Date.now() / 60000, homeGames) : 0;
+        : timePreview == null ? stadiumActivity(Date.now() / 60000, stadiumWindows(homeGames)) : 0;
       el.dataset.stadium = live.toFixed(2);
       const glow = (cx: number, cy: number, rx: number, ry: number, rgb: string, alpha: number) => {
         ctx.save(); ctx.translate(cx * S, cy * S); ctx.scale(rx * S, ry * S);
@@ -107,11 +106,6 @@ export function LivingEnvironment({ scene, skyMask, exteriorMask, cityLights, st
           ctx.fillStyle = `rgba(255,255,255,${live})`;
           for (const dx of [-1.7, 0, 1.7]) ctx.fillRect((x + dx) * S - 1.1, y * S - 1.1, 2.2, 2.2);
         }
-        const [bx, by, bw, bh] = STADIUM_BOARD;
-        glow(bx + bw / 2, by + bh / 2, bw * .8, bh, '120,170,255', live * (.1 + .2 * night));
-        ctx.fillStyle = `rgba(52,96,190,${live * (.3 + .4 * night)})`; ctx.fillRect(bx * S, by * S, bw * S, bh * S);
-        ctx.fillStyle = `rgba(255,246,225,${live * .85})`;
-        for (let i = 0; i < 5; i++) ctx.fillRect((bx + 3 + i * 4.6) * S, (by + 3 + (i % 2) * 5) * S, 3 * S, 1.2 * S);
       }
     }
     paint();

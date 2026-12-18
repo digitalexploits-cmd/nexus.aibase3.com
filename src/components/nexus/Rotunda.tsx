@@ -6,6 +6,7 @@ import rotundaHeroAsset from "@/assets/rotunda-hero-clean.png.asset.json";
 import rotundaSkyMask from "@/assets/rotunda-sky-mask-v2.png.asset.json";
 import rotundaExteriorMask from "@/assets/rotunda-exterior-mask.png.asset.json";
 import { ROTUNDA_CITY_LIGHTS } from "@/data/rotundaCityLights";
+import { StadiumScoreboard } from "./StadiumScoreboard";
 import { MediaConsole } from "@/components/nexus/MediaConsole";
 import { LivingEnvironment } from "@/components/nexus/LivingEnvironment";
 import sineWaivLogo from "@/assets/sine-waiv-logo.png.asset.json";
@@ -411,6 +412,9 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
             }}
           />
         </div>
+
+        {/* Busch Stadium scoreboard — real game text from the MLB feed, standing on the stadium section seen from the Bay 02 window (always within pan range); dark unless a home game is on. */}
+        <StadiumScoreboard x={28.8} y={54.3} />
 
         {/* Bay signage — real text on the sign boards (the panorama image itself carries no lettering). */}
         {SIGNS.map((sg) => (

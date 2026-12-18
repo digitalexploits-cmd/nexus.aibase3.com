@@ -1512,6 +1512,17 @@ button, [role="button"], a, .panel {
 .living-city-lights { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .living-city-lights canvas { width: 100%; height: 100%; display: block; }
 
+/* Stadium scoreboard: crisp text on the panorama's stadium, sized in source-image pixels via --u. */
+.rotunda-scoreboard {
+  position: absolute; z-index: 3; transform: translate(-50%, -100%); pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; white-space: nowrap; line-height: 1.15;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: calc(var(--u, 1px) * 7.6); font-weight: 700;
+  padding: .32em .6em .36em; color: #ffd27a; background: #070b12; border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: 0 0 calc(var(--u, 1px) * 9) rgba(255, 210, 122, .35); text-shadow: 0 0 .35em rgba(255, 190, 90, .7);
+  letter-spacing: .03em; transition: opacity 2s linear;
+}
+.rotunda-scoreboard-sub { font-size: .78em; color: #f3ede0; letter-spacing: .08em; }
+
 .rotunda-sign, .rotunda-kiosk-tile, .rotunda-kiosk-head {
   position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center;
   font-family: ui-sans-serif, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
