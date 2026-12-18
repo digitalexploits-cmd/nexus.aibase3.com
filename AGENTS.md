@@ -18,3 +18,4 @@
 - Render forced-phase weather previews (clear-day/clear-night) without waiting for live weather; the stronger night grading (`living-preview-night` class) applies to any night+clear state, live or forced, via usesNightGrading.
 - Preload the rotunda hero in index.html using its exact .asset.json URL (one preload only); throttle idle drift to ~10 Hz and coalesce drag moves per frame to keep INP low without visual change.
 - Drive the rotunda's exterior city lights and night grade from pure clock functions (minutes, sunrise, sunset) in a lib module, with per-light on/off ranks in a data table; continuous functions give minute-scale fades and stay testable, and `?time=HH:MM` previews any moment.
+- Feed the rotunda stadium from one subscribed MLB Stats API store (Cardinals home games only) whose pure parser returns activity windows; any failed or empty fetch yields no windows, so the stadium silently follows the city-light cycle, and `?game=HH:MM` previews a game.

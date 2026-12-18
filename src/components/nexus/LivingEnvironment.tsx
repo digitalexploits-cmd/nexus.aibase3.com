@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useStLouisWeather } from '@/services/stLouisWeather';
 import { applyWeatherPreview, chicagoMinutes, forcedWeatherPreview, livingParticleLimit, solarMinutes, usesNightGrading, livingState } from '@/lib/livingEnvironment';
 import { cityLightAlpha, cityLightLevels, exteriorNight, parseTimePreview } from '@/lib/cityLights';
+import { previewGameWindow, stadiumActivity, useCardinalsHomeGames } from '@/services/cardinalsSchedule';
 import { CITY_LIGHT_SPACE, type CityLight } from '@/data/rotundaCityLights';
 
 type Scene = 'rotunda' | 'office' | 'stadium';
@@ -11,7 +12,13 @@ const SKY_CLOUDS = Array.from({ length: 16 }, (_, i) => ({ x: (i * .618) % 1, ba
 /** exteriorMask: alpha image of everything seen through the glass; it carries the full-exterior night grade and clips cityLights. */
 const LIGHT_TINTS = ['255,214,150', '226,236,255', '255,186,110'];
 const LIGHT_SCALE = 1.5;
-export function LivingEnvironment({ scene, skyMask, exteriorMask, cityLights }: { scene: Scene; skyMask?: string; exteriorMask?: string; cityLights?: CityLight[] }) {
+// Busch Stadium in the 1376x768 rotunda still: bowl glow ellipses [cx, cy, rx, ry], floodlight banks on the roof rim, scoreboard panel.
+const STADIUM_BOWL = [[92, 418, 66, 20], [206, 424, 38, 18], [381, 431, 36, 17]];
+// Seating areas [x, y, w, h] shown floodlit at night by revealing the daylight still through the night grade.
+const STADIUM_SEATS = [[30, 398, 118, 36], [172, 405, 68, 30], [348, 414, 68, 34]];
+const STADIUM_FLOODS = [[40, 401], [58, 401], [77, 401], [96, 401], [115, 401], [134, 402], [180, 409], [199, 410], [218, 410], [235, 411], [356, 418], [374, 418], [392, 419], [408, 419]];
+const STADIUM_BOARD = [358, 399, 28, 15];
+export function LivingEnvironment({ scene, skyMask, exteriorMask, cityLights, still }: { scene: Scene; skyMask?: string; exteriorMask?: string; cityLights?: CityLight[]; still?: string }) {
   const weather = useStLouisWeather();
   const [clock, setClock] = useState(() => new Date());
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -21,6 +28,8 @@ export function LivingEnvironment({ scene, skyMask, exteriorMask, cityLights }: 
   const state = forced ?? (weather ? applyWeatherPreview(livingState(weather, clock, timePreview), search) : null);
   const lights = useRef<HTMLCanvasElement>(null), exterior = useRef<HTMLDivElement>(null);
   const forcedPhase = forced?.phase;
+  const homeGames = useCardinalsHomeGames();
+  const gamePreview = parseTimePreview(search, 'game');
   const sunrise = weather ? solarMinutes(weather.sunrise) : NaN, sunset = weather ? solarMinutes(weather.sunset) : NaN;
   // City-light cycle: every light fades on its own schedule from the St. Louis clock, redrawn every two seconds.
   useEffect(() => {
@@ -30,6 +39,23 @@ export function LivingEnvironment({ scene, skyMask, exteriorMask, cityLights }: 
     const rise = Number.isFinite(sunrise) ? sunrise : 390, set = Number.isFinite(sunset) ? sunset : 1110;
     const S = LIGHT_SCALE;
     el.width = CITY_LIGHT_SPACE.width * S; el.height = CITY_LIGHT_SPACE.height * S;
+    // Feathered copies of the stadium seating from the still, built once the (already cached) image is ready.
+    let seats: HTMLCanvasElement[] = [];
+    const photo = still ? new Image() : null;
+    if (photo && still) {
+      photo.onload = () => {
+        const k = photo.naturalWidth / CITY_LIGHT_SPACE.width;
+        seats = STADIUM_SEATS.map(([x, y, w, h]) => {
+          const c = document.createElement('canvas'); c.width = w * S; c.height = h * S;
+          const g = c.getContext('2d'); if (!g) return c;
+          g.filter = 'blur(5px)'; g.fillRect(9, 9, c.width - 18, c.height - 18); g.filter = 'none';
+          g.globalCompositeOperation = 'source-in'; g.drawImage(photo, x * k, y * k, w * k, h * k, 0, 0, c.width, c.height);
+          return c;
+        });
+        paint();
+      };
+      photo.src = still;
+    }
     function paint() {
       if (!ctx || !el || document.hidden) return;
       // A forced ?weather= phase without ?time= shows a representative moment of that phase.
@@ -37,14 +63,30 @@ export function LivingEnvironment({ scene, skyMask, exteriorMask, cityLights }: 
       const levels = cityLightLevels(minutes, rise, set);
       if (exterior.current) exterior.current.style.opacity = String(.84 * exteriorNight(minutes, rise, set));
       ctx.clearRect(0, 0, el.width, el.height);
-      if (levels.remain <= 0 || levels.build <= 0) return;
-      // Stadium glow: a soft warm wash over the ballpark, off by 1 AM.
-      if (levels.stadium > 0) for (const [cx, cy, rx, ry] of [[136, 404, 104, 13], [382, 417, 30, 9]]) {
+      const night = exteriorNight(minutes, rise, set), cityOn = levels.remain > 0 && levels.build > 0;
+      // Game day: real Cardinals home games (or a ?game= preview) light the stadium on top of the city cycle.
+      const preview = gamePreview != null ? [previewGameWindow(gamePreview)] : null;
+      const live = preview ? Math.max(stadiumActivity(minutes, preview), stadiumActivity(minutes + 1440, preview))
+        : timePreview == null && !forcedPhase ? stadiumActivity(Date.now() / 60000, homeGames) : 0;
+      el.dataset.stadium = live.toFixed(2);
+      const glow = (cx: number, cy: number, rx: number, ry: number, rgb: string, alpha: number) => {
         ctx.save(); ctx.translate(cx * S, cy * S); ctx.scale(rx * S, ry * S);
         const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-        g.addColorStop(0, `rgba(255,236,205,${.3 * levels.stadium})`); g.addColorStop(1, 'rgba(255,236,205,0)');
+        g.addColorStop(0, `rgba(${rgb},${alpha})`); g.addColorStop(.55, `rgba(${rgb},${alpha * .5})`); g.addColorStop(1, `rgba(${rgb},0)`);
         ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+      };
+      // Ordinary nights: a faint wash over the ballpark that is off by 1 AM.
+      const ambient = cityOn ? levels.stadium * (1 - live) : 0;
+      if (ambient > 0) { glow(136, 404, 104, 13, '255,236,205', .3 * ambient); glow(382, 417, 30, 9, '255,236,205', .3 * ambient); }
+      if (live > 0) {
+        // Warm bowl glow: prominent at night, subtle in daylight.
+        ctx.globalAlpha = live * night * .92;
+        seats.forEach((c, i) => ctx.drawImage(c, STADIUM_SEATS[i][0] * S, STADIUM_SEATS[i][1] * S));
+        ctx.globalAlpha = 1;
+        const bowl = live * (.1 + .22 * night);
+        for (const [cx, cy, rx, ry] of STADIUM_BOWL) { glow(cx, cy - 9, rx * 1.5, ry * 2, '255,226,180', bowl * .7); glow(cx, cy, rx, ry, '255,240,212', bowl); }
       }
+      if (cityOn)
       for (const [x, y, kind, on, off, tint] of all) {
         const a = cityLightAlpha(on, off, levels) * (kind === 0 ? 1 : levels.street);
         if (a <= .004) continue;
@@ -59,12 +101,24 @@ export function LivingEnvironment({ scene, skyMask, exteriorMask, cityLights }: 
           ctx.fillStyle = `rgba(255,220,160,${.2 * a})`; ctx.fillRect(x * S - .6, y * S, 1.2, 4 * S);
         }
       }
+      if (live > 0) {
+        for (const [x, y] of STADIUM_FLOODS) {
+          glow(x, y, 6 + 5 * night, 4 + 4 * night, '244,248,255', live * (.6 + .15 * night));
+          ctx.fillStyle = `rgba(255,255,255,${live})`;
+          for (const dx of [-1.7, 0, 1.7]) ctx.fillRect((x + dx) * S - 1.1, y * S - 1.1, 2.2, 2.2);
+        }
+        const [bx, by, bw, bh] = STADIUM_BOARD;
+        glow(bx + bw / 2, by + bh / 2, bw * .8, bh, '120,170,255', live * (.1 + .2 * night));
+        ctx.fillStyle = `rgba(52,96,190,${live * (.3 + .4 * night)})`; ctx.fillRect(bx * S, by * S, bw * S, bh * S);
+        ctx.fillStyle = `rgba(255,246,225,${live * .85})`;
+        for (let i = 0; i < 5; i++) ctx.fillRect((bx + 3 + i * 4.6) * S, (by + 3 + (i % 2) * 5) * S, 3 * S, 1.2 * S);
+      }
     }
     paint();
     const timer = setInterval(paint, 2000);
     document.addEventListener('visibilitychange', paint);
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', paint); };
-  }, [cityLights, exteriorMask, sunrise, sunset, timePreview, forcedPhase]);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', paint); if (photo) photo.onload = null; };
+  }, [cityLights, exteriorMask, still, sunrise, sunset, timePreview, forcedPhase, homeGames, gamePreview]);
   useEffect(() => {
     const timer = setInterval(() => { if (!document.hidden) setClock(new Date()); }, 10000);
     return () => clearInterval(timer);

@@ -43,8 +43,8 @@ const fade = (rank: number, level: number) => smooth((level * (1 + FADE) - rank)
 export const cityLightAlpha = (onRank: number, offRank: number, levels: CityLevels) => Math.min(fade(onRank, levels.build), fade(offRank, levels.remain));
 
 /** `?time=HH:MM` previews a St. Louis clock time for the living scene; returns minutes after midnight or null. */
-export function parseTimePreview(search: string) {
-  const match = /^(\d{1,2}):(\d{2})$/.exec(new URLSearchParams(search).get('time') ?? '');
+export function parseTimePreview(search: string, key = 'time') {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(new URLSearchParams(search).get(key) ?? '');
   if (!match) return null;
   const h = Number(match[1]), m = Number(match[2]);
   return h < 24 && m < 60 ? h * 60 + m : null;

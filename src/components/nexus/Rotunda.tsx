@@ -334,7 +334,7 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
         />
 
         {/* Sky life (drifting clouds, stars, weather) is clipped to the sky; the night grade and the clock-driven city lights cover the whole exterior behind the glass. */}
-        <LivingEnvironment scene="rotunda" skyMask={ROTUNDA_SKY_MASK} exteriorMask={rotundaExteriorMask.url} cityLights={ROTUNDA_CITY_LIGHTS} />
+        <LivingEnvironment scene="rotunda" skyMask={ROTUNDA_SKY_MASK} exteriorMask={rotundaExteriorMask.url} cityLights={ROTUNDA_CITY_LIGHTS} still={ROTUNDA_HERO} />
 
         {/* Rotunda floor — feathered concrete band grounding the etched crest. */}
         <div
