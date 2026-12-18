@@ -3,7 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BRAND, type BayId } from "@/data/content";
 import { prefersReducedMotion } from "@/lib/audio";
 import rotundaHeroAsset from "@/assets/rotunda-hero-clean.png.asset.json";
-import rotundaSkyMask from "@/assets/rotunda-sky-mask.png.asset.json";
+import rotundaSkyMask from "@/assets/rotunda-sky-mask-v2.png.asset.json";
+import rotundaExteriorMask from "@/assets/rotunda-exterior-mask.png.asset.json";
+import rotundaNightLights from "@/assets/rotunda-night-lights.png.asset.json";
 import { MediaConsole } from "@/components/nexus/MediaConsole";
 import { LivingEnvironment } from "@/components/nexus/LivingEnvironment";
 import sineWaivLogo from "@/assets/sine-waiv-logo.png.asset.json";
@@ -331,12 +333,8 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
           onLoad={measure}
         />
 
-        {/* Drifting clouds — masked to the exterior sky only, so they never cross ceiling, walls, floor or furniture. */}
-        <div aria-hidden className="rotunda-sky" style={{ WebkitMaskImage: `url(${ROTUNDA_SKY_MASK})`, maskImage: `url(${ROTUNDA_SKY_MASK})` }}>
-          <div className="rotunda-clouds rotunda-clouds-a" />
-          <div className="rotunda-clouds rotunda-clouds-b" />
-        </div>
-        <LivingEnvironment scene="rotunda" skyMask={ROTUNDA_SKY_MASK} />
+        {/* Sky life (drifting clouds, stars, weather) is clipped to the sky; the night grade and city lights cover the whole exterior behind the glass. */}
+        <LivingEnvironment scene="rotunda" skyMask={ROTUNDA_SKY_MASK} exteriorMask={rotundaExteriorMask.url} nightLights={rotundaNightLights.url} />
 
         {/* Rotunda floor — feathered concrete band grounding the etched crest. */}
         <div

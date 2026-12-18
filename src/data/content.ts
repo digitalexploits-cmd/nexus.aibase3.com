@@ -52,7 +52,7 @@ export const BAYS: Array<{
     id: "technical",
     index: "02",
     code: "BAY 02",
-    title: "Sine Wave",
+    title: "Technical Brief",
     subtitle: "Algorithm Data Bank",
     status: "RESEARCH",
     statusClass: "status-research",

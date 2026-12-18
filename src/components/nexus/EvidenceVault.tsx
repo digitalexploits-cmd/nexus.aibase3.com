@@ -24,7 +24,7 @@ interface Props {
 const BAYS = ["01", "02", "03", "04"] as const;
 const BAY_LABEL: Record<(typeof BAYS)[number], string> = {
   "01": "Mission Brief",
-  "02": "Sine Wave",
+  "02": "Technical Brief",
   "03": "Capability Brief",
   "04": "Operations Center",
 };
