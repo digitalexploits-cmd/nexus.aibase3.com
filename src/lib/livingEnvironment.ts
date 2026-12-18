@@ -2,10 +2,16 @@ import type { StLouisWeather } from '@/services/stLouisWeather';
 
 export type LivingPhase = 'dawn' | 'midday' | 'dusk' | 'night';
 export type LivingEffect = 'clear' | 'clouds' | 'rain' | 'storm' | 'snow' | 'fog';
-export function livingState(weather: StLouisWeather, date: Date) {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date);
-  const minutes = Number(parts.find(p => p.type === 'hour')?.value) * 60 + Number(parts.find(p => p.type === 'minute')?.value);
-  const solarMinutes = (iso: string) => { const time = iso.split('T')[1]; if (!time) return NaN; const [h, m] = time.split(':').map(Number); return h * 60 + m; };
+/** Minutes after midnight on the St. Louis (Central Time) clock, with seconds as a fraction. */
+export function chicagoMinutes(date: Date) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(date);
+  const n = (type: string) => Number(parts.find(p => p.type === type)?.value);
+  return n('hour') * 60 + n('minute') + n('second') / 60;
+}
+export const solarMinutes = (iso: string) => { const time = iso.split('T')[1]; if (!time) return NaN; const [h, m] = time.split(':').map(Number); return h * 60 + m; };
+/** minutesOverride previews a clock time (see parseTimePreview); the live clock is used otherwise. */
+export function livingState(weather: StLouisWeather, date: Date, minutesOverride?: number | null) {
+  const minutes = minutesOverride ?? Math.floor(chicagoMinutes(date));
   const sunrise = solarMinutes(weather.sunrise), sunset = solarMinutes(weather.sunset);
   if (!Number.isFinite(sunrise) || !Number.isFinite(sunset)) return null;
   const phase: LivingPhase = minutes < sunrise || minutes >= sunset ? 'night' : minutes < sunrise + 45 ? 'dawn' : minutes >= sunset - 45 ? 'dusk' : 'midday';

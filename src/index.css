@@ -1507,12 +1507,10 @@ button, [role="button"], a, .panel {
 .living-masked.living-preview-night .living-grade { background: hsl(var(--environment-night) / .52); mix-blend-mode: multiply; }
 .living-masked.living-night .living-window,
 .living-masked.living-preview-night .living-window { background: none; }
-.living-exterior { position: absolute; inset: 0; background: linear-gradient(to bottom, hsl(224 62% 9%), hsl(222 55% 6%)); opacity: 0; transition: opacity 4s; }
-.living-city-lights { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 4s; }
-.living-dawn .living-exterior, .living-dusk .living-exterior { opacity: .3; }
-.living-dusk .living-city-lights { opacity: .45; }
-.living-night .living-exterior { opacity: .84; }
-.living-night .living-city-lights { opacity: 1; }
+/* Exterior darkness and every city light are set from the St. Louis clock in LivingEnvironment, so they fade over minutes rather than switching. */
+.living-exterior { position: absolute; inset: 0; background: linear-gradient(to bottom, hsl(224 62% 9%), hsl(222 55% 6%)); opacity: 0; transition: opacity 2s linear; }
+.living-city-lights { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.living-city-lights canvas { width: 100%; height: 100%; display: block; }
 
 .rotunda-sign, .rotunda-kiosk-tile, .rotunda-kiosk-head {
   position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center;

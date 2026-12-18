@@ -1,19 +1,70 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStLouisWeather } from '@/services/stLouisWeather';
-import { applyWeatherPreview, forcedWeatherPreview, livingParticleLimit, usesNightGrading, livingState } from '@/lib/livingEnvironment';
+import { applyWeatherPreview, chicagoMinutes, forcedWeatherPreview, livingParticleLimit, solarMinutes, usesNightGrading, livingState } from '@/lib/livingEnvironment';
+import { cityLightAlpha, cityLightLevels, exteriorNight, parseTimePreview } from '@/lib/cityLights';
+import { CITY_LIGHT_SPACE, type CityLight } from '@/data/rotundaCityLights';
 
 type Scene = 'rotunda' | 'office' | 'stadium';
 // Deterministic cloud field: band 0 = skylight sky, band 1 = the strip of sky above the skyline in the bay windows.
 const SKY_CLOUDS = Array.from({ length: 16 }, (_, i) => ({ x: (i * .618) % 1, band: i % 5 < 3 ? 0 : 1, y: (i * .377) % 1, s: .75 + ((i * .29) % 1) * .6, v: .8 + ((i * .53) % 1) * .5, k: i % 3 }));
 /** skyMask: alpha image aligned to the scene; when set, every sky effect (clouds, stars, rain, fog) is clipped to it. */
-/** exteriorMask: alpha image of everything seen through the glass; with nightLights it carries the full-exterior night grade. */
-export function LivingEnvironment({ scene, skyMask, exteriorMask, nightLights }: { scene: Scene; skyMask?: string; exteriorMask?: string; nightLights?: string }) {
+/** exteriorMask: alpha image of everything seen through the glass; it carries the full-exterior night grade and clips cityLights. */
+const LIGHT_TINTS = ['255,214,150', '226,236,255', '255,186,110'];
+const LIGHT_SCALE = 1.5;
+export function LivingEnvironment({ scene, skyMask, exteriorMask, cityLights }: { scene: Scene; skyMask?: string; exteriorMask?: string; cityLights?: CityLight[] }) {
   const weather = useStLouisWeather();
   const [clock, setClock] = useState(() => new Date());
   const canvas = useRef<HTMLCanvasElement>(null);
   const search = window.location.search;
   const forced = forcedWeatherPreview(search);
-  const state = forced ?? (weather ? applyWeatherPreview(livingState(weather, clock), search) : null);
+  const timePreview = parseTimePreview(search);
+  const state = forced ?? (weather ? applyWeatherPreview(livingState(weather, clock, timePreview), search) : null);
+  const lights = useRef<HTMLCanvasElement>(null), exterior = useRef<HTMLDivElement>(null);
+  const forcedPhase = forced?.phase;
+  const sunrise = weather ? solarMinutes(weather.sunrise) : NaN, sunset = weather ? solarMinutes(weather.sunset) : NaN;
+  // City-light cycle: every light fades on its own schedule from the St. Louis clock, redrawn every two seconds.
+  useEffect(() => {
+    const el = lights.current, ctx = el?.getContext('2d');
+    if (!el || !ctx || !cityLights || !exteriorMask) return;
+    const all = cityLights;
+    const rise = Number.isFinite(sunrise) ? sunrise : 390, set = Number.isFinite(sunset) ? sunset : 1110;
+    const S = LIGHT_SCALE;
+    el.width = CITY_LIGHT_SPACE.width * S; el.height = CITY_LIGHT_SPACE.height * S;
+    function paint() {
+      if (!ctx || !el || document.hidden) return;
+      // A forced ?weather= phase without ?time= shows a representative moment of that phase.
+      const minutes = timePreview ?? (forcedPhase ? { night: 22 * 60, dusk: set + 5, dawn: rise - 10, midday: 720 }[forcedPhase] : chicagoMinutes(new Date()));
+      const levels = cityLightLevels(minutes, rise, set);
+      if (exterior.current) exterior.current.style.opacity = String(.84 * exteriorNight(minutes, rise, set));
+      ctx.clearRect(0, 0, el.width, el.height);
+      if (levels.remain <= 0 || levels.build <= 0) return;
+      // Stadium glow: a soft warm wash over the ballpark, off by 1 AM.
+      if (levels.stadium > 0) for (const [cx, cy, rx, ry] of [[136, 404, 104, 13], [382, 417, 30, 9]]) {
+        ctx.save(); ctx.translate(cx * S, cy * S); ctx.scale(rx * S, ry * S);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        g.addColorStop(0, `rgba(255,236,205,${.3 * levels.stadium})`); g.addColorStop(1, 'rgba(255,236,205,0)');
+        ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+      }
+      for (const [x, y, kind, on, off, tint] of all) {
+        const a = cityLightAlpha(on, off, levels) * (kind === 0 ? 1 : levels.street);
+        if (a <= .004) continue;
+        const rgb = LIGHT_TINTS[tint];
+        if (kind === 0) {
+          ctx.fillStyle = `rgba(${rgb},${.16 * a})`; ctx.fillRect(x * S - 1.5, y * S - 1.5, 1.3 * S + 3, 1.1 * S + 3);
+          ctx.fillStyle = `rgba(${rgb},${.9 * a})`; ctx.fillRect(x * S, y * S, 1.3 * S, 1.1 * S);
+        } else if (kind === 1) {
+          ctx.fillStyle = `rgba(255,226,170,${.18 * a})`; ctx.beginPath(); ctx.arc(x * S, y * S, 2.6 * S, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(255,236,200,${.92 * a})`; ctx.beginPath(); ctx.arc(x * S, y * S, .8 * S, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(255,220,160,${.2 * a})`; ctx.fillRect(x * S - .6, y * S, 1.2, 4 * S);
+        }
+      }
+    }
+    paint();
+    const timer = setInterval(paint, 2000);
+    document.addEventListener('visibilitychange', paint);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', paint); };
+  }, [cityLights, exteriorMask, sunrise, sunset, timePreview, forcedPhase]);
   useEffect(() => {
     const timer = setInterval(() => { if (!document.hidden) setClock(new Date()); }, 10000);
     return () => clearInterval(timer);
@@ -155,8 +206,8 @@ export function LivingEnvironment({ scene, skyMask, exteriorMask, nightLights }:
   if (!state) return null;
   return <div aria-hidden="true" className={`living-environment living-${scene} living-${state.phase} living-${state.effect}${usesNightGrading(state) ? ' living-preview-night' : ''}${skyMask ? ' living-masked' : ''}`} data-living-scene={scene} data-phase={state.phase} data-weather={state.effect} data-lights={state.lightsOn ? 'on' : 'off'}>
     <div className="living-grade" />
-    {exteriorMask && <div className="living-exterior" style={{ WebkitMaskImage: `url(${exteriorMask})`, maskImage: `url(${exteriorMask})` }} />}
-    {exteriorMask && nightLights && <img className="living-city-lights" src={nightLights} alt="" loading="lazy" decoding="async" draggable={false} />}
+    {exteriorMask && <div ref={exterior} className="living-exterior" style={{ WebkitMaskImage: `url(${exteriorMask})`, maskImage: `url(${exteriorMask})` }} />}
+    {exteriorMask && cityLights && <div className="living-city-lights" style={{ WebkitMaskImage: `url(${exteriorMask})`, maskImage: `url(${exteriorMask})` }}><canvas ref={lights} /></div>}
     <div className="living-window" style={skyMask ? { WebkitMaskImage: `url(${skyMask})`, maskImage: `url(${skyMask})` } : undefined}><canvas ref={canvas} /></div>
     {state.lightsOn && scene !== 'rotunda' && <div className="living-lights" />}
   </div>;

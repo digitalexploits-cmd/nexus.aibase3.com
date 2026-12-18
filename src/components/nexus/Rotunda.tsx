@@ -5,7 +5,7 @@ import { prefersReducedMotion } from "@/lib/audio";
 import rotundaHeroAsset from "@/assets/rotunda-hero-clean.png.asset.json";
 import rotundaSkyMask from "@/assets/rotunda-sky-mask-v2.png.asset.json";
 import rotundaExteriorMask from "@/assets/rotunda-exterior-mask.png.asset.json";
-import rotundaNightLights from "@/assets/rotunda-night-lights.png.asset.json";
+import { ROTUNDA_CITY_LIGHTS } from "@/data/rotundaCityLights";
 import { MediaConsole } from "@/components/nexus/MediaConsole";
 import { LivingEnvironment } from "@/components/nexus/LivingEnvironment";
 import sineWaivLogo from "@/assets/sine-waiv-logo.png.asset.json";
@@ -333,8 +333,8 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
           onLoad={measure}
         />
 
-        {/* Sky life (drifting clouds, stars, weather) is clipped to the sky; the night grade and city lights cover the whole exterior behind the glass. */}
-        <LivingEnvironment scene="rotunda" skyMask={ROTUNDA_SKY_MASK} exteriorMask={rotundaExteriorMask.url} nightLights={rotundaNightLights.url} />
+        {/* Sky life (drifting clouds, stars, weather) is clipped to the sky; the night grade and the clock-driven city lights cover the whole exterior behind the glass. */}
+        <LivingEnvironment scene="rotunda" skyMask={ROTUNDA_SKY_MASK} exteriorMask={rotundaExteriorMask.url} cityLights={ROTUNDA_CITY_LIGHTS} />
 
         {/* Rotunda floor — feathered concrete band grounding the etched crest. */}
         <div
