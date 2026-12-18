@@ -154,6 +154,16 @@ export function previewGameWindow(firstPitchMinutes: number): StadiumWindow {
   return { start: firstPitchMinutes - GAME_LEAD_MINUTES, end: firstPitchMinutes + GAME_ESTIMATED_MINUTES + GAME_TAIL_MINUTES };
 }
 
+/**
+ * Stadium level shared by every view that shows Busch Stadium: real home-game windows by the wall clock,
+ * or the `?game=` lighting preview on the St. Louis minutes-after-midnight axis. 0 without a game.
+ */
+export function stadiumLevel(games: readonly HomeGame[], nowMs: number, chicagoMinutesNow: number, gamePreview: number | null) {
+  if (gamePreview == null) return stadiumActivity(nowMs / 60000, stadiumWindows(games));
+  const preview = [previewGameWindow(gamePreview)];
+  return Math.max(stadiumActivity(chicagoMinutesNow, preview), stadiumActivity(chicagoMinutesNow + 1440, preview));
+}
+
 const NONE: HomeGame[] = [];
 let snapshot: HomeGame[] = NONE;
 const listeners = new Set<() => void>();

@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useStLouisWeather } from '@/services/stLouisWeather';
+import { stadiumLevel, useCardinalsHomeGames } from '@/services/cardinalsSchedule';
+import { parseTimePreview } from '@/lib/cityLights';
+import { chicagoMinutes } from '@/lib/livingEnvironment';
 import { bayElementLimit, currentLateWorker, resolveBayScene, type BayKey, type BayScene } from '@/lib/bayLife';
 
 type P = [number, number];
@@ -21,8 +24,8 @@ type Geo = {
 // Geometry traced from each installed still (fractions of the 16:9 image). Update if a bay image is replaced.
 const GEO: Record<BayKey, Geo> = {
   mission: { window: [.24, .3, 1, .82], sky: .5, desk: [.5, .7],
-    arch: { x: .655, top: .39, base: .56, half: .045 },
-    stadium: { lights: [[.565, .43], [.88, .43]], bowl: [.55, .55, 1, .78] },
+    arch: { x: .6375, top: .39, base: .575, half: .037 },
+    stadium: { lights: [[.345, .45], [.365, .45], [.86, .44], [.88, .44]], bowl: [.24, .56, 1, .8] },
     paths: [{ a: [.25, .62], b: [.5, .6] }] },
   technical: { window: [.25, .25, 1, .78], sky: .5, desk: [.55, .66],
     arch: { x: .705, top: .36, base: .56, half: .05 },
@@ -52,6 +55,12 @@ export function BayLivingLayer({ bay, imgRef }: { bay: BayKey; imgRef: RefObject
   const scene = resolveBayScene(weather, now, search);
   const sceneRef = useRef<BayScene | null>(scene);
   sceneRef.current = scene;
+  const games = useCardinalsHomeGames();
+  const gamesRef = useRef(games);
+  gamesRef.current = games;
+  const gamePreview = parseTimePreview(search, 'game');
+  const gamePreviewRef = useRef(gamePreview);
+  gamePreviewRef.current = gamePreview;
   useEffect(() => { const t = setInterval(() => { if (!document.hidden) setNow(new Date()); }, 10000); return () => clearInterval(t); }, []);
   const active = !!scene;
 
@@ -124,8 +133,18 @@ export function BayLivingLayer({ bay, imgRef }: { bay: BayKey; imgRef: RefObject
       if (sc.goldenMinute) { const gr = ctx.createRadialGradient(X(.9), Y(g.sky), 0, X(.9), Y(g.sky), iw * .4); gr.addColorStop(0, 'rgba(255,190,90,.35)'); gr.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = gr; ctx.fillRect(ox, oy, iw, ih); }
       // 10. Arch floodlit, stadium lights, racetrack lights.
       if (g.arch && dark) { ctx.strokeStyle = 'rgba(255,240,210,.55)'; ctx.lineWidth = 2; ctx.shadowColor = 'rgba(255,230,190,.9)'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.moveTo(X(g.arch.x - g.arch.half), Y(g.arch.base)); ctx.quadraticCurveTo(X(g.arch.x), Y(g.arch.top - (g.arch.base - g.arch.top) * .95), X(g.arch.x + g.arch.half), Y(g.arch.base)); ctx.stroke(); ctx.shadowBlur = 0; }
-      if (g.stadium && (dark || sc.gameDay && sc.phase !== 'day')) { for (const l of g.stadium.lights) { const gr = ctx.createRadialGradient(X(l[0]), Y(l[1]), 0, X(l[0]), Y(l[1]), iw * .05); gr.addColorStop(0, 'rgba(255,255,240,.8)'); gr.addColorStop(1, 'rgba(255,255,240,0)'); ctx.fillStyle = gr; ctx.fillRect(X(l[0]) - iw * .05, Y(l[1]) - iw * .05, iw * .1, iw * .1); } }
-      if (g.stadium && sc.gameDay) { const [a, b, c2, d] = g.stadium.bowl; for (let i = 0; i < 120 * cap; i++) { ctx.fillStyle = `rgba(${200 + hash(i) * 55},${60 + hash(i + 1) * 120},${60 + hash(i + 2) * 120},${.25 + .2 * Math.sin(t * 2 + i)})`; ctx.fillRect(X(a + hash(i + 7) * (c2 - a)), Y(b + hash(i + 8) * (d - b)), 1.5, 1.5); } }
+      // Busch Stadium: lit only inside a real home-game window (MLB feed); otherwise it stays with the quiet city.
+      const live = g.stadium ? stadiumLevel(gamesRef.current, Date.now(), chicagoMinutes(new Date()), gamePreviewRef.current) : 0;
+      if (el && el.dataset.stadium !== live.toFixed(2)) el.dataset.stadium = live.toFixed(2);
+      if (g.stadium && live > 0) {
+        const k = live * (night ? 1 : sc.phase === 'day' ? .32 : .7);
+        const [a, b, c2, d] = g.stadium.bowl; const cx = X((a + c2) / 2), cy = Y((b + d) / 2), rw = (c2 - a) * iw * .62;
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(1, Math.max(.2, (d - b) * ih / ((c2 - a) * iw)));
+        const bowl = ctx.createRadialGradient(0, 0, 0, 0, 0, rw); bowl.addColorStop(0, `rgba(255,214,150,${.5 * k})`); bowl.addColorStop(1, 'rgba(255,214,150,0)');
+        ctx.fillStyle = bowl; ctx.fillRect(-rw, -rw, rw * 2, rw * 2); ctx.restore();
+        for (const l of g.stadium.lights) { const gr = ctx.createRadialGradient(X(l[0]), Y(l[1]), 0, X(l[0]), Y(l[1]), iw * .05); gr.addColorStop(0, `rgba(255,255,240,${.85 * k})`); gr.addColorStop(1, 'rgba(255,255,240,0)'); ctx.fillStyle = gr; ctx.fillRect(X(l[0]) - iw * .05, Y(l[1]) - iw * .05, iw * .1, iw * .1); }
+        for (let i = 0; i < 120 * cap; i++) { ctx.fillStyle = `rgba(${200 + hash(i) * 55},${60 + hash(i + 1) * 120},${60 + hash(i + 2) * 120},${k * (.25 + .2 * Math.sin(t * 2 + i))})`; ctx.fillRect(X(a + hash(i + 7) * (c2 - a)), Y(b + hash(i + 8) * (d - b)), 1.5, 1.5); }
+      }
       if (g.track) { const { c, rx, ry } = g.track;
         if (dark) { ctx.strokeStyle = 'rgba(255,245,210,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(X(c[0]), Y(c[1]), rx * iw, ry * ih, 0, 0, Math.PI * 2); ctx.stroke(); }
         if (sc.raceDay) for (let i = 0; i < 8; i++) { const a = t * .25 + i * .5; ctx.fillStyle = `hsl(${i * 45},90%,60%)`; ctx.fillRect(X(c[0]) + Math.cos(a) * rx * iw, Y(c[1]) + Math.sin(a) * ry * ih, 2, 1.5); } }

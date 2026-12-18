@@ -1,7 +1,7 @@
 import type { LivingEffect } from '@/lib/livingEnvironment';
 import { parseWeatherPreview } from '@/lib/livingEnvironment';
 import type { StLouisWeather } from '@/services/stLouisWeather';
-import { CARDINALS_HOME_GAMES, WWTR_RACE_DAYS } from '@/data/stLouisSchedules';
+import { WWTR_RACE_DAYS } from '@/data/stLouisSchedules';
 
 export type BayKey = 'mission' | 'technical' | 'capability' | 'operations';
 export type BayPhase = 'dawn' | 'day' | 'golden' | 'dusk' | 'night';
@@ -46,7 +46,6 @@ export function moonPhase(date: Date) {
 }
 
 export const isJuly4 = (mo: number, d: number) => mo === 7 && d === 4;
-export const isCardinalsHomeGame = (iso: string, list: readonly string[] = CARDINALS_HOME_GAMES) => list.includes(iso);
 export const isRaceDay = (iso: string, list: readonly string[] = WWTR_RACE_DAYS) => list.includes(iso);
 
 /** Late-worker: rare, random, one bay at a time, never scheduled. */
@@ -68,7 +67,7 @@ export function currentLateWorker(now: number, night: boolean) { lateWorker = st
 
 export type BayScene = {
   phase: BayPhase; effect: LivingEffect; season: Season; sun: number; goldenMinute: boolean;
-  moon: number; july4: boolean; gameDay: boolean; raceDay: boolean; windMph: number; windToward: number;
+  moon: number; july4: boolean; raceDay: boolean; windMph: number; windToward: number;
   clock: string; morning: boolean;
 };
 
@@ -92,7 +91,7 @@ export function resolveBayScene(weather: StLouisWeather | null, date: Date, sear
   return {
     phase, effect: preview?.effect ?? live, season: seasonFor(c.mo), sun: forcedSun ?? sunProgress(c.minutes, sr, ss),
     goldenMinute: !p && isGoldenMinute(c.minutes, sr, ss), moon: moonPhase(date), july4: isJuly4(c.mo, c.d),
-    gameDay: isCardinalsHomeGame(c.iso), raceDay: isRaceDay(c.iso), windMph: weather?.windMph ?? 6,
+    raceDay: isRaceDay(c.iso), windMph: weather?.windMph ?? 6,
     // Screen-space drift: wind from the west (270°) pushes things to the right.
     windToward: Math.sin(((from + 180) % 360) * Math.PI / 180) >= 0 ? 1 : -1,
     clock: `${String(Math.floor(c.minutes / 60) % 12 || 12)}:${String(Math.floor(c.minutes % 60)).padStart(2, '0')}`,

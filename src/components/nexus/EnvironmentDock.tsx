@@ -9,6 +9,8 @@ import { stLouisTime, useStLouisWeather } from '@/services/stLouisWeather';
 export function EnvironmentDock() {
   const location = useLocation();
   const rotunda = location.pathname === '/' && !['#mission', '#technical', '#capability', '#operations'].includes(location.hash);
+  // The game box also rides along in the Founder Office (Bay 01), whose outlook faces Busch Stadium.
+  const founderOffice = location.pathname === '/' && location.hash === '#mission';
   const audio = useRef<HTMLAudioElement | null>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -68,7 +70,7 @@ export function EnvironmentDock() {
         <div className="flex justify-between gap-2"><span className="text-primary">St. Louis · CT</span><time className="tabular-nums">{time}</time></div>
         <div className="text-muted-foreground">{weather.temperatureF.toFixed(1)}°F · {weather.condition} · Wind {weather.windMph.toFixed(1)} mph</div>
       </div>}
-      {rotunda && <CardinalsGameBox />}
+      {(rotunda || founderOffice) && <CardinalsGameBox />}
       </div>
       {!expanded && <div className="environment-audio-compact">
         <Button ref={opener} variant="ghost" className="gap-2" aria-label="Open audio player" aria-expanded={false} aria-controls="ambient-audio-panel" onClick={() => setExpanded(true)}><Volume2 className="h-4 w-4 text-primary" aria-hidden="true" />Audio</Button>

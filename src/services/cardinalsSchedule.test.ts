@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyLiveFeed, cardinalsScheduleUrl, gameBoxText, nextHomeScheduleUrl, liveFeedUrl, parseHomeGames, previewGameWindow, scoreboardGame, scoreboardLines, stadiumActivity, stadiumWindows } from './cardinalsSchedule';
+import { applyLiveFeed, cardinalsScheduleUrl, gameBoxText, nextHomeScheduleUrl, liveFeedUrl, parseHomeGames, previewGameWindow, scoreboardGame, scoreboardLines, stadiumActivity, stadiumLevel, stadiumWindows } from './cardinalsSchedule';
 
 type Opts = { pk?: number; homeId?: number; state?: string; detailed?: string; tbd?: boolean; opp?: string | null; linescore?: unknown };
 const game = (gameDate: string, officialDate: string, o: Opts = {}) => ({
@@ -137,5 +137,14 @@ describe('Compact Cardinals game box', () => {
     const url = new URL(nextHomeScheduleUrl(new Date('2026-12-18T18:00:00Z')));
     expect(url.searchParams.get('startDate')).toBe('2026-12-25');
     expect(url.searchParams.get('endDate')).toBe('2027-12-23');
+  });
+});
+
+describe('shared stadium level (Rotunda and Founder Office)', () => {
+  it('is 0 with no games and follows the ?game= lighting preview, including past midnight', () => {
+    expect(stadiumLevel([], Date.now(), 1200, null)).toBe(0);
+    expect(stadiumLevel([], Date.now(), 19 * 60 + 15, 19 * 60 + 15)).toBe(1);
+    expect(stadiumLevel([], Date.now(), 12 * 60, 19 * 60 + 15)).toBe(0);
+    expect(stadiumLevel([], Date.now(), 20, 21 * 60)).toBe(1);
   });
 });

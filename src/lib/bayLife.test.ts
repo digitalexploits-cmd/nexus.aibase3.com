@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bayPhase, isCardinalsHomeGame, isGoldenMinute, isJuly4, isRaceDay, moonPhase, resolveBayScene, seasonFor, stepLateWorker, LATE_WORKER_CHECK_MS } from './bayLife';
+import { bayPhase, isGoldenMinute, isJuly4, isRaceDay, moonPhase, resolveBayScene, seasonFor, stepLateWorker, LATE_WORKER_CHECK_MS } from './bayLife';
 import { parseStLouisWeather } from '@/services/stLouisWeather';
 
 const weather = parseStLouisWeather({ current: { temperature_2m: 44, weather_code: 61, wind_speed_10m: 10, wind_direction_10m: 270, time: '2026-12-06T12:00' }, daily: { sunrise: ['2026-12-06T07:04'], sunset: ['2026-12-06T16:39'] } });
@@ -23,7 +23,7 @@ describe('bay living layer logic', () => {
   });
   it('fireworks only on July 4th; schedules default to quiet', () => {
     expect(isJuly4(7, 4)).toBe(true); expect(isJuly4(7, 5)).toBe(false);
-    expect(isCardinalsHomeGame('2026-07-04')).toBe(false); expect(isRaceDay('2026-06-20')).toBe(false);
+    expect(isRaceDay('2026-06-20')).toBe(false);
     expect(isRaceDay('2026-06-20', ['2026-06-20'])).toBe(true);
   });
   it('uses live weather and lets ?weather= override only that view', () => {
