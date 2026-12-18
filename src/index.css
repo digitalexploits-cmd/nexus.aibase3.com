@@ -159,6 +159,9 @@
     box-shadow: var(--shadow-panel);
   }
   .environment-info-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 100%; }
+  /* Direct Bay 01 landings reserve the final info width before either feed arrives.
+     Avoid the audio-only shrink-to-fit width becoming the boxes' initial percentage constraint. */
+  .environment-dock[data-founder-office] .environment-info-stack { width: min(280px, calc(100vw - 32px)); }
   .environment-game { width: 280px; max-width: 100%; padding: 7px 12px; border-color: hsl(var(--primary) / .55); font-size: 11px; line-height: 1.4; }
   .environment-weather { width: 280px; max-width: 100%; padding: 8px 12px; }
   /* Both info boxes keep every character visible at any width: text wraps inside the box instead of running past it. */

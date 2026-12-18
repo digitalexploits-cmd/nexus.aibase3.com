@@ -64,7 +64,7 @@ export function EnvironmentDock() {
   }
 
   return (
-    <aside className="environment-dock" aria-label="Ambient audio and St. Louis weather">
+    <aside className="environment-dock" data-founder-office={founderOffice ? '' : undefined} aria-label="Ambient audio and St. Louis weather">
       <div className="environment-info-stack">
       {weather && <div className="environment-weather text-[11px] leading-relaxed" aria-label="St. Louis live time and weather">
         <div className="flex justify-between gap-2"><span className="text-primary">St. Louis · CT</span><time className="tabular-nums">{time}</time></div>
