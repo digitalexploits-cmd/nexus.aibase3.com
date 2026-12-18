@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { BRAND, type BayId } from "@/data/content";
 import { prefersReducedMotion } from "@/lib/audio";
-import rotundaHeroAsset from "@/assets/rotunda-hero.png.asset.json";
+import rotundaHeroAsset from "@/assets/rotunda-hero-clean.png.asset.json";
+import rotundaSkyMask from "@/assets/rotunda-sky-mask.png.asset.json";
 import { MediaConsole } from "@/components/nexus/MediaConsole";
 import { LivingEnvironment } from "@/components/nexus/LivingEnvironment";
 import sineWaivLogo from "@/assets/sine-waiv-logo.png.asset.json";
@@ -11,6 +12,24 @@ import { ChevronLeft, ChevronRight, ListChecks } from "lucide-react";
 import { PAN_STEP, panoramaSize } from "@/lib/panorama";
 
 const ROTUNDA_HERO = rotundaHeroAsset.url;
+// Alpha mask of the exterior sky only (skylight + window sky), aligned 1:1 with the panorama image.
+const ROTUNDA_SKY_MASK = rotundaSkyMask.url;
+const HERO_NATURAL_WIDTH = 1376;
+
+// Real-text signage placed over the (text-free) sign boards and kiosk in the panorama.
+// x / y are percentages of the panorama image; size is in source-image pixels.
+const SIGNS: { id: BayId; n: string; title: string; sub?: string; x: number; y: number; rot: number; size: number }[] = [
+  { id: "mission",    n: "01", title: "MISSION BRIEF",     sub: "FOUNDER OFFICE",    x: 13.6, y: 30.6, rot: 11,  size: 13 },
+  { id: "technical",  n: "02", title: "TECHNICAL BRIEF",   sub: "CONFERENCE ROOM",   x: 32.2, y: 36.6, rot: 7,   size: 8.6 },
+  { id: "capability", n: "03", title: "CAPABILITY BRIEF",                            x: 68.4, y: 36.5, rot: -5,  size: 8.6 },
+  { id: "operations", n: "04", title: "OPERATIONS CENTER", sub: "COMMAND & CONTROL", x: 87.0, y: 31.6, rot: -10, size: 11.5 },
+];
+const KIOSK: { id: BayId; n: string; lines: [string, string]; x: number }[] = [
+  { id: "mission",    n: "01", lines: ["MISSION", "BRIEF"],     x: 37.5 },
+  { id: "technical",  n: "02", lines: ["TECHNICAL", "BRIEF"],   x: 45.9 },
+  { id: "capability", n: "03", lines: ["CAPABILITY", "BRIEF"],  x: 54.2 },
+  { id: "operations", n: "04", lines: ["OPERATIONS", "CENTER"], x: 62.5 },
+];
 
 interface Props {
   onSelect: (id: BayId) => void;
@@ -30,9 +49,9 @@ type Zone = {
 };
 
 const ZONES: Zone[] = [
-  { id: "mission",    label: "Mission Brief",     sub: "The Founder / Boss",   index: "01", pos: 0.08 },
-  { id: "technical",  label: "Sine Wave",         sub: "Algorithm Data Bank",  index: "02", pos: 0.30 },
-  { id: "capability", label: "Capability Brief",  sub: "Capability Gallery",   index: "03", pos: 0.58 },
+  { id: "mission",    label: "Mission Brief",     sub: "Founder Office",       index: "01", pos: 0.08 },
+  { id: "technical",  label: "Technical Brief",   sub: "Conference Room",      index: "02", pos: 0.30 },
+  { id: "capability", label: "Capability Brief",  sub: "",                     index: "03", pos: 0.58 },
   { id: "operations", label: "Operations Center", sub: "Command & Control",    index: "04", pos: 0.82 },
   { id: "vault",      label: "Evidence Vault",    sub: "Secured Archive",      index: "05", pos: 0.97, synthetic: true },
 ];
@@ -296,7 +315,8 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
           transform: worldTransform,
           transition: worldTransition,
           willChange: "transform",
-        }}
+          "--u": `${(worldW || 1376) / HERO_NATURAL_WIDTH}px`,
+        } as React.CSSProperties}
       >
         <img
           ref={imageRef}
@@ -311,11 +331,12 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
           onLoad={measure}
         />
 
-        <LivingEnvironment scene="rotunda" />
-        {/* Atmospheric light washes */}
-        <div className="absolute inset-0 pointer-events-none mix-blend-screen bg-[radial-gradient(ellipse_at_14%_38%,rgba(110,200,255,0.18)_0%,transparent_45%)]" />
-        <div className="absolute inset-0 pointer-events-none mix-blend-screen bg-[radial-gradient(ellipse_at_86%_88%,rgba(255,180,100,0.16)_0%,transparent_52%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-2/3 pointer-events-none mix-blend-screen bg-[radial-gradient(ellipse_at_50%_100%,rgba(80,170,255,0.18)_0%,transparent_65%)]" />
+        {/* Drifting clouds — masked to the exterior sky only, so they never cross ceiling, walls, floor or furniture. */}
+        <div aria-hidden className="rotunda-sky" style={{ WebkitMaskImage: `url(${ROTUNDA_SKY_MASK})`, maskImage: `url(${ROTUNDA_SKY_MASK})` }}>
+          <div className="rotunda-clouds rotunda-clouds-a" />
+          <div className="rotunda-clouds rotunda-clouds-b" />
+        </div>
+        <LivingEnvironment scene="rotunda" skyMask={ROTUNDA_SKY_MASK} />
 
         {/* Rotunda floor — feathered concrete band grounding the etched crest. */}
         <div
@@ -325,18 +346,6 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
             height: "22%",
             background:
               "linear-gradient(to top, rgba(26,31,40,0.92) 0%, rgba(30,36,46,0.55) 55%, transparent 100%)",
-          }}
-        />
-
-        {/* Ambient pool of light under the dome — richer, breathing */}
-        <div
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 pointer-events-none rotunda-floor-pool"
-          style={{
-            height: "14%",
-            background:
-              "radial-gradient(ellipse 62% 100% at 50% 40%, rgba(120,170,220,0.20) 0%, transparent 72%)",
-            mixBlendMode: "screen",
           }}
         />
 
@@ -404,6 +413,45 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
             }}
           />
         </div>
+
+        {/* Bay signage — real text on the sign boards (the panorama image itself carries no lettering). */}
+        {SIGNS.map((sg) => (
+          <button
+            key={`sign-${sg.id}`}
+            type="button"
+            tabIndex={-1}
+            aria-hidden
+            data-testid={`rotunda-sign-${sg.n}`}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation(); dismissHint(); onSelect(sg.id); }}
+            className="rotunda-sign"
+            style={{ left: `${sg.x}%`, top: `${sg.y}%`, transform: `translate(-50%, -50%) rotate(${sg.rot}deg)`, fontSize: `calc(var(--u) * ${sg.size})` }}
+          >
+            <span className="rotunda-sign-bay">BAY {sg.n}</span>
+            <span className="rotunda-sign-title">{sg.title}</span>
+            {sg.sub && <span className="rotunda-sign-sub">{sg.sub}</span>}
+          </button>
+        ))}
+
+        {/* Kiosk table — real text for the objective tiles. */}
+        <div aria-hidden className="rotunda-kiosk-head" style={{ left: "50.1%", top: "73.3%", fontSize: "calc(var(--u) * 6.5)" }}>SELECT OBJECTIVE</div>
+        {KIOSK.map((k) => (
+          <button
+            key={`kiosk-${k.id}`}
+            type="button"
+            tabIndex={-1}
+            aria-hidden
+            data-testid={`rotunda-kiosk-${k.n}`}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation(); dismissHint(); onSelect(k.id); }}
+            className="rotunda-kiosk-tile"
+            style={{ left: `${k.x}%`, top: "79%", fontSize: "calc(var(--u) * 7.5)" }}
+          >
+            <span className="rotunda-kiosk-n">{k.n}</span>
+            <span>{k.lines[0]}</span>
+            <span>{k.lines[1]}</span>
+          </button>
+        ))}
 
         {/* Zone markers — kiosk labels with strict 3-tier hierarchy:
             (1) index chip · (2) title · (3) sub. Label block is width-capped
@@ -509,15 +557,6 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
       {/* Wind-swayed tree branches — clipped to a thin outer sliver so they never bleed into the interior */}
       {/* Drifting clouds through the dome oculus / upper glass — clipped, never inside */}
 
-      {/* PREMIUM LIGHTING RIG — cinematic key/fill/rim/bloom/grade */}
-      <div aria-hidden className="premium-lighting" style={{ "--bay-accent": "#4db7ff" } as React.CSSProperties}>
-        <div className="pl-key" />
-        <div className="pl-fill" />
-        <div className="pl-rim" />
-        <div className="pl-bloom" />
-        <div className="pl-grade" />
-      </div>
-
       {/* CAMERA-FIXED OVERLAYS — vignette + top scrim only, no HUD chrome. */}
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_68%,rgba(5,7,10,0.62)_100%)]" />
       <div className="absolute inset-x-0 top-0 h-24 pointer-events-none bg-gradient-to-b from-background/55 to-transparent" />
@@ -526,16 +565,17 @@ const RotundaPanorama = ({ onSelect, onOpenVault, onOpenClaimsLedger }: Props) =
         <Button variant="outline" size="icon" aria-label="Pan left" title="Pan left" disabled={heading <= 0} onPointerDown={(event) => event.stopPropagation()} onClick={() => stepH(-STEP_H)} className="pointer-events-auto w-12 h-12 bg-background/90 border-primary/60 text-primary"><ChevronLeft className="w-7 h-7" /></Button>
         <Button variant="outline" size="icon" aria-label="Pan right" title="Pan right" disabled={heading >= 1} onPointerDown={(event) => event.stopPropagation()} onClick={() => stepH(STEP_H)} className="pointer-events-auto w-12 h-12 bg-background/90 border-primary/60 text-primary"><ChevronRight className="w-7 h-7" /></Button>
       </div>
-      <div className="absolute bottom-6 inset-x-0 z-30 flex flex-col items-center gap-3 pointer-events-none">
+      {/* Pan meter + Claims Ledger sit under the top menu, over the skylight, so they never cover bay signs or the kiosk labels. */}
+      <div className="absolute top-[4.75rem] inset-x-0 z-30 flex flex-col items-center gap-2 pointer-events-none">
+        <Button variant="outline" size="sm" onPointerDown={(event) => event.stopPropagation()} onClick={onOpenClaimsLedger} className="pointer-events-auto bg-background/90 border-primary/60 text-primary mono text-xs"><ListChecks className="w-4 h-4 mr-2" />CLAIMS LEDGER</Button>
         <div className="w-32 h-1 bg-secondary overflow-hidden rounded-sm" role="meter" aria-label="Pan position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(heading * 100)}>
           <div className="w-1/4 h-full bg-primary" style={{ transform: `translateX(${heading * 300}%)`, transition: dragging ? "none" : "transform 350ms ease" }} />
         </div>
-        <Button variant="outline" onPointerDown={(event) => event.stopPropagation()} onClick={onOpenClaimsLedger} className="pointer-events-auto bg-background/90 border-primary/60 text-primary mono text-xs"><ListChecks className="w-4 h-4 mr-2" />CLAIMS LEDGER</Button>
       </div>
 
       {/* First-time interaction hint */}
       {hintVisible && (
-        <div className="absolute bottom-10 inset-x-0 flex justify-center pointer-events-none z-20">
+        <div className="absolute top-[9.5rem] inset-x-0 flex justify-center pointer-events-none z-20">
           <div className="mono text-[0.6rem] tracking-[0.32em] text-primary/70 bg-background/50 backdrop-blur-sm border border-primary/20 px-4 py-2 rounded-sm">
             DRAG TO LOOK · ENTER TO ACCESS
           </div>

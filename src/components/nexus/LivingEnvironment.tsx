@@ -3,7 +3,8 @@ import { useStLouisWeather } from '@/services/stLouisWeather';
 import { applyWeatherPreview, forcedWeatherPreview, livingParticleLimit, usesNightGrading, livingState } from '@/lib/livingEnvironment';
 
 type Scene = 'rotunda' | 'office' | 'stadium';
-export function LivingEnvironment({ scene }: { scene: Scene }) {
+/** skyMask: alpha image aligned to the scene; when set, every sky effect (clouds, stars, rain, fog) is clipped to it. */
+export function LivingEnvironment({ scene, skyMask }: { scene: Scene; skyMask?: string }) {
   const weather = useStLouisWeather();
   const [clock, setClock] = useState(() => new Date());
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -43,7 +44,7 @@ export function LivingEnvironment({ scene }: { scene: Scene }) {
       if (night && effect === 'clear') {
         ctx.fillStyle = pale; ctx.globalAlpha = .5;
         for (let i = 0; i < 24; i++) { ctx.beginPath(); ctx.arc(((i * .618) % 1) * width, ((i * .37) % .25) * height, 1, 0, Math.PI * 2); ctx.fill(); }
-        ctx.globalAlpha = .25; ctx.beginPath(); ctx.arc(width * .72, height * .13, Math.min(width, height) * .035, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = .25; ctx.beginPath(); ctx.arc(width * .72, height * .13, Math.min(width, height) * (skyMask ? .014 : .035), 0, Math.PI * 2); ctx.fill();
       }
       if (effect === 'rain' || effect === 'storm' || effect === 'snow') {
         ctx.strokeStyle = pale; ctx.fillStyle = pale; ctx.globalAlpha = .35;
@@ -100,12 +101,12 @@ export function LivingEnvironment({ scene }: { scene: Scene }) {
     document.addEventListener('visibilitychange', resume); reduced.addEventListener('change', resume);
     resize(); resume();
     return () => { cancelAnimationFrame(frame); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', resume); reduced.removeEventListener('change', resume); };
-  }, [phase, effect, weather, scene]);
+  }, [phase, effect, weather, scene, skyMask]);
 
   if (!state) return null;
-  return <div aria-hidden="true" className={`living-environment living-${scene} living-${state.phase} living-${state.effect}${usesNightGrading(state) ? ' living-preview-night' : ''}`} data-living-scene={scene} data-phase={state.phase} data-weather={state.effect} data-lights={state.lightsOn ? 'on' : 'off'}>
+  return <div aria-hidden="true" className={`living-environment living-${scene} living-${state.phase} living-${state.effect}${usesNightGrading(state) ? ' living-preview-night' : ''}${skyMask ? ' living-masked' : ''}`} data-living-scene={scene} data-phase={state.phase} data-weather={state.effect} data-lights={state.lightsOn ? 'on' : 'off'}>
     <div className="living-grade" />
-    <div className="living-window"><canvas ref={canvas} /></div>
-    {state.lightsOn && <div className="living-lights" />}
+    <div className="living-window" style={skyMask ? { WebkitMaskImage: `url(${skyMask})`, maskImage: `url(${skyMask})` } : undefined}><canvas ref={canvas} /></div>
+    {state.lightsOn && scene !== 'rotunda' && <div className="living-lights" />}
   </div>;
 }

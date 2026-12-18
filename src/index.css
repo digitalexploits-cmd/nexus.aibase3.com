@@ -1494,3 +1494,61 @@ button, [role="button"], a, .panel {
 
 /* The canvas living layer now draws bay sky life; the old CSS cloud puffs painted a white haze over bay signage. */
 .bay-hero-clouds { display: none !important; }
+
+/* ---------- Rotunda: sky-only weather, drifting clouds, real-text signage ---------- */
+.rotunda-sky, .living-masked .living-window {
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.living-masked .living-window { inset: 0; }
+/* Night: only the sky behind the glass goes dark; the room keeps a light, even dimming with no warm wash. */
+.living-masked.living-night .living-grade,
+.living-masked.living-preview-night .living-grade { background: hsl(var(--environment-night) / .52); mix-blend-mode: multiply; }
+.living-masked.living-night .living-window,
+.living-masked.living-preview-night .living-window { background: hsl(var(--environment-night) / .84); }
+.rotunda-sky { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.rotunda-clouds {
+  position: absolute; top: 0; left: 0; width: 200%; height: 52%;
+  background-repeat: repeat-x; background-size: 50% 100%;
+  filter: blur(calc(var(--u, 1px) * 3));
+  will-change: transform;
+}
+.rotunda-clouds-a {
+  background-image:
+    radial-gradient(ellipse 9% 7% at 14% 16%, rgba(255,255,255,.85), transparent 70%),
+    radial-gradient(ellipse 6% 5% at 20% 20%, rgba(255,255,255,.75), transparent 70%),
+    radial-gradient(ellipse 11% 6% at 47% 30%, rgba(255,255,255,.8), transparent 70%),
+    radial-gradient(ellipse 8% 5% at 72% 12%, rgba(255,255,255,.75), transparent 70%),
+    radial-gradient(ellipse 10% 5% at 30% 70%, rgba(255,255,255,.75), transparent 70%),
+    radial-gradient(ellipse 9% 5% at 84% 68%, rgba(255,255,255,.72), transparent 70%);
+  animation: rotunda-cloud-drift 260s linear infinite;
+}
+.rotunda-clouds-b {
+  opacity: .7;
+  background-image:
+    radial-gradient(ellipse 7% 4% at 5% 34%, rgba(255,255,255,.75), transparent 70%),
+    radial-gradient(ellipse 12% 6% at 60% 20%, rgba(255,255,255,.7), transparent 70%),
+    radial-gradient(ellipse 8% 4% at 58% 72%, rgba(255,255,255,.75), transparent 70%),
+    radial-gradient(ellipse 9% 5% at 92% 40%, rgba(255,255,255,.7), transparent 70%),
+    radial-gradient(ellipse 7% 4% at 10% 74%, rgba(255,255,255,.7), transparent 70%);
+  animation: rotunda-cloud-drift 420s linear infinite;
+  animation-delay: -150s;
+}
+@keyframes rotunda-cloud-drift { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .rotunda-clouds { animation: none; } }
+
+.rotunda-sign, .rotunda-kiosk-tile, .rotunda-kiosk-head {
+  position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center;
+  font-family: ui-sans-serif, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  color: #f1ede2; white-space: nowrap; line-height: 1.12; text-align: center;
+  background: none; border: 0; padding: 0;
+  text-shadow: 0 0 calc(var(--u, 1px) * 3) rgba(0, 0, 0, .55);
+}
+.rotunda-sign { cursor: pointer; padding: .35em .5em; }
+.rotunda-sign-bay { font-size: .62em; letter-spacing: .14em; opacity: .85; }
+.rotunda-sign-title { font-size: 1em; font-weight: 500; letter-spacing: .07em; }
+.rotunda-sign-sub { font-size: .52em; letter-spacing: .16em; opacity: .82; margin-top: .25em; }
+.rotunda-kiosk-head { transform: translate(-50%, -50%); letter-spacing: .22em; opacity: .85; pointer-events: none; }
+.rotunda-kiosk-tile { transform: translate(-50%, -50%); cursor: pointer; letter-spacing: .08em; padding: .4em .6em; }
+.rotunda-kiosk-n { font-size: 1.7em; letter-spacing: .04em; margin-bottom: .25em; }
+.rotunda-sign:hover, .rotunda-kiosk-tile:hover { color: hsl(var(--primary)); }
